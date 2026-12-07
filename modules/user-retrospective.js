@@ -9,7 +9,7 @@ import { db, currentUser, pageContent, isEffectiveAdmin } from "../app.js";
 import { getAllUsers } from "./data-service.js";
 import { isRegularisation, localDateKey } from "./trips.js";
 import { computeRetrospective } from "./retrospective-stats.js";
-import { renderRetrospective } from "./retrospective-view.js";
+import { renderRetrospective, openStory } from "./retrospective-view.js";
 
 // Périodes proposées (la première est celle par défaut)
 function periods() {
@@ -89,6 +89,13 @@ async function show() {
 
     container.querySelectorAll('[data-scope]').forEach(btn => btn.onclick = () => { state.scope = btn.dataset.scope; show(); });
     container.querySelector('#retro-period').onchange = (e) => { state.periodId = e.target.value; show(); };
+
+    // La story se lance d'office la première fois (par personne, vue et période), ensuite via le bouton
+    const stats = cache.get(key);
+    const seenKey = `retroStorySeen:${currentUser.uid}:${key}`;
+    let seen = true;
+    try { seen = localStorage.getItem(seenKey) === '1'; localStorage.setItem(seenKey, '1'); } catch { /* stockage indisponible : pas de lancement auto */ }
+    if (!seen && stats.entries) setTimeout(() => { if (container.isConnected) openStory(stats, currentUser.displayName); }, 400);
 }
 
 export async function render() {

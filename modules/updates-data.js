@@ -3,7 +3,7 @@ export const updatesLog = [
         version: 'v4.18.0',
         date: '7 décembre 2026',
         changes: [
-            "**Nouvelle page « Rétrospective »** (menu) : votre année de travail depuis décembre 2025 en chiffres. Une story plein écran à faire défiler (heures, mois record, chantier n°1, binôme de l'année, km, records, votre profil), puis un tableau de bord complet : heures par mois, calendrier de l'année, top chantiers, jour × heure, collègues, kilomètres et records. Avec aussi la course de l'année animée, les moments forts, les 4 saisons et le détail de chaque mois.",
+            "**Nouvelle page « Rétrospective »** (menu) : votre année de travail depuis décembre 2025 en chiffres. Une story plein écran, lancée d'office à la première ouverture, (heures, mois record, chantier n°1, binôme de l'année, km, records, votre profil), puis un tableau de bord complet : heures par mois, calendrier de l'année, top chantiers, jour × heure, collègues, kilomètres et records. Avec aussi la course de l'année animée, les moments forts, les 4 saisons et le détail de chaque mois.",
             "**Admin** : le bouton « Équipe » montre la même rétrospective pour toute l'équipe, avec le classement des personnes et les records collectifs.",
         ]
     },
