@@ -4180,3 +4180,72 @@ body.retro-story-open { overflow: hidden; }
     .retro-bar em { font-size: .56rem; }
     .retro-kpi b { font-size: 1.5rem; }
 }
+
+/* Rétrospective : course, moments forts, saisons, détail du mois, confettis */
+button.retro-bar { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; border-radius: var(--radius); }
+button.retro-bar:hover i, button.retro-bar.is-open i { filter: brightness(1.12); box-shadow: 0 0 0 3px var(--color-primary-ring); }
+button.retro-bar:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.retro-month-detail { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-lg); background: var(--color-surface-2); border: 1px solid var(--color-border); animation: retro-rise .4s var(--ease); }
+.retro-month-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.retro-month-head b { font-family: var(--font-display); font-size: 1.1rem; text-transform: capitalize; }
+.retro-month-head span { font-size: .78rem; font-weight: 700; padding: .15rem .55rem; border-radius: 99px; }
+.retro-month-head .is-up { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 12%, transparent); }
+.retro-month-head .is-down { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 12%, transparent); }
+.retro-month-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: .5rem; }
+.retro-month-stats div { background: var(--color-surface); border-radius: var(--radius); padding: .55rem .7rem; }
+.retro-month-stats b { display: block; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.retro-month-stats small { font-size: .7rem; color: var(--color-text-muted); }
+.retro-month-detail p { margin: .75rem 0 0; font-size: .8rem; display: flex; flex-wrap: wrap; gap: .35rem .9rem; color: var(--color-text-muted); }
+.retro-month-detail p span { color: var(--color-text-base); }
+.retro-month-detail p em { font-style: normal; color: var(--color-text-muted); }
+
+.retro-race { position: relative; height: calc(var(--n) * 38px); }
+.retro-race-row { position: absolute; left: 0; right: 0; height: 32px; display: grid; grid-template-columns: minmax(80px, 11rem) 1fr 4.5rem; align-items: center; gap: .6rem;
+    transform: translateY(calc(var(--pos, var(--i)) * 38px)); transition: transform .7s var(--ease); font-size: .82rem; }
+.retro-race-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.retro-race-track { height: 22px; }
+.retro-race-track i { display: block; height: 100%; width: 0; border-radius: 6px; transition: width .85s linear; }
+.retro-race-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.retro-race-row.is-lead .retro-race-name::before { content: '👑 '; }
+.retro-race-c0 { background: var(--color-primary); } .retro-race-c1 { background: var(--retro-b); } .retro-race-c2 { background: var(--retro-c); }
+.retro-race-c3 { background: color-mix(in srgb, var(--color-primary) 55%, #22d3ee); } .retro-race-c4 { background: color-mix(in srgb, var(--retro-b) 60%, #fff); } .retro-race-c5 { background: color-mix(in srgb, var(--retro-c) 60%, #16a34a); }
+.retro-race-month { flex: none; min-width: 8.5rem; text-align: right; font-family: var(--font-display); font-size: 1rem; font-weight: 800; color: var(--color-primary); text-transform: capitalize; font-variant-numeric: tabular-nums; }
+.retro-race-ctrl { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; }
+.retro-race-play { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: var(--color-primary); color: #fff; font-size: .9rem; cursor: pointer; }
+.retro-race-ctrl input { flex: 1; accent-color: var(--color-primary); }
+@media (max-width: 600px) { .retro-race-row { grid-template-columns: 6.5rem 1fr 3.8rem; font-size: .75rem; } .retro-race-month { min-width: 0; font-size: .85rem; } }
+
+.retro-timeline { list-style: none; margin: 0; padding: .25rem 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: .75rem; overflow-x: auto; position: relative; scroll-snap-type: x proximity; }
+.retro-timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 1.45rem; height: 2px; background: linear-gradient(90deg, var(--color-primary), var(--retro-b), var(--retro-c)); }
+.retro-timeline li { position: relative; display: flex; flex-direction: column; gap: .15rem; scroll-snap-align: start; padding-bottom: .25rem; }
+.retro-timeline-dot { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--color-surface); border: 2px solid var(--color-primary); font-size: 1.1rem; position: relative; margin-bottom: .4rem; }
+.retro-timeline time { font-size: .7rem; font-weight: 700; color: var(--color-primary); text-transform: uppercase; letter-spacing: .03em; }
+.retro-timeline b { font-size: .9rem; }
+.retro-timeline small { font-size: .74rem; color: var(--color-text-muted); }
+
+.retro-seasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+@media (max-width: 760px) { .retro-seasons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.retro-season { border-radius: var(--radius-lg); padding: 1rem; display: flex; flex-direction: column; gap: .2rem; position: relative; overflow: hidden; }
+.retro-season.is-hiver { background: color-mix(in srgb, #38bdf8 14%, var(--color-surface)); --sc: #0284c7; }
+.retro-season.is-printemps { background: color-mix(in srgb, #f472b6 14%, var(--color-surface)); --sc: #db2777; }
+.retro-season.is-ete { background: color-mix(in srgb, #facc15 18%, var(--color-surface)); --sc: #ca8a04; }
+.retro-season.is-automne { background: color-mix(in srgb, #fb923c 16%, var(--color-surface)); --sc: #ea580c; }
+.retro-season.is-top { box-shadow: inset 0 0 0 2px var(--sc); }
+.retro-season-i { font-size: 1.6rem; }
+.retro-season > b { font-size: .85rem; color: var(--sc); }
+.retro-season strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.retro-season small { font-size: .72rem; color: var(--color-text-muted); }
+.retro-season small em { font-style: normal; color: var(--color-text-base); font-weight: 600; }
+.retro-season-bar { height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--sc) 15%, transparent); margin: .2rem 0 .3rem; overflow: hidden; }
+.retro-season-bar i { display: block; height: 100%; width: 0; background: var(--sc); border-radius: 99px; transition: width 1s var(--ease); }
+.is-visible .retro-season-bar i { width: var(--w); }
+
+.retro-story[data-theme="milestones"] { --st-a: #0d9488; --st-b: #c026d3; }
+.retro-s-timeline { list-style: none; margin: .5rem 0 0; padding: 0 0 0 .2rem; display: flex; flex-direction: column; gap: .2rem; border-left: 2px solid rgba(255,255,255,.3); }
+.retro-s-timeline li { display: flex; align-items: center; gap: .7rem; padding: .45rem 0 .45rem .2rem; margin-left: -1.05rem; animation: retro-rise .6s var(--ease) both; }
+.retro-s-timeline li:nth-child(2) { animation-delay: .5s; } .retro-s-timeline li:nth-child(3) { animation-delay: .8s; } .retro-s-timeline li:nth-child(4) { animation-delay: 1.1s; }
+.retro-s-timeline li:nth-child(5) { animation-delay: 1.4s; } .retro-s-timeline li:nth-child(6) { animation-delay: 1.7s; }
+.retro-s-timeline span { width: 2rem; height: 2rem; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; flex: none; backdrop-filter: blur(4px); }
+.retro-s-timeline b { display: block; font-size: 1rem; }
+.retro-s-timeline em { font-style: normal; font-size: .75rem; opacity: .7; }
+.retro-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }

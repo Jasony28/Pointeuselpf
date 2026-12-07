@@ -112,7 +112,7 @@ export function computeRetrospective(pointages, trips, { from, to, users = [], m
         .sort((a, b) => a.start - b.start);
     const tripList = trips.filter(t => { const d = new Date(`${t.day}T12:00:00`); return inRange(d); });
 
-    const months = monthsOf(from, to).map(m => ({ ...m, hours: 0, days: new Set(), km: 0 }));
+    const months = monthsOf(from, to).map(m => ({ ...m, hours: 0, days: new Set(), km: 0, chantiers: new Map(), people: new Set() }));
     const monthByKey = new Map(months.map(m => [m.key, m]));
     const weekdays = WEEKDAYS_FR.map(name => ({ name, hours: 0, days: new Set() }));
     const startHist = Array(24).fill(0);          // heure de début des pointages
@@ -130,7 +130,11 @@ export function computeRetrospective(pointages, trips, { from, to, users = [], m
         pauseMs += p.pauseMs || 0;
         const dk = dayKey(p.start);
         const m = monthByKey.get(monthKey(p.start));
-        if (m) { m.hours += h; m.days.add(dk); }
+        if (m) {
+            m.hours += h; m.days.add(dk); m.people.add(p.uid);
+            const cName = (p.chantier || 'Sans chantier').trim();
+            m.chantiers.set(cName, (m.chantiers.get(cName) || 0) + h);
+        }
         const wd = weekdays[weekdayIndex(p.start)];
         wd.hours += h; wd.days.add(dk);
         startHist[p.start.getHours()]++;
@@ -226,7 +230,12 @@ export function computeRetrospective(pointages, trips, { from, to, users = [], m
         km: Math.round(km),
         driveHours: round1(driveMin / 60),
         tripCount: tripList.length,
-        months: months.map(m => ({ key: m.key, label: m.label, long: m.long, year: m.year, hours: round1(m.hours), days: m.days.size, km: Math.round(m.km), newChantiers: newChantiersByMonth.get(m.key) || 0 })),
+        months: months.map(m => ({ key: m.key, label: m.label, long: m.long, year: m.year, hours: round1(m.hours), days: m.days.size, km: Math.round(m.km), newChantiers: newChantiersByMonth.get(m.key) || 0,
+            people: m.people.size, chantierCount: m.chantiers.size,
+            top: [...m.chantiers.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, h]) => ({ name, hours: round1(h) })) })),
+        race: buildRace(list, tripList, months, me),
+        milestones: buildMilestones(list, tripList, me),
+        seasons: buildSeasons(list, me),
         weekdays: weekdays.map(w => ({ name: w.name, hours: round1(w.hours), days: w.days.size })),
         startHist,
         activity: activity.map(row => row.map(round1)),
@@ -251,6 +260,79 @@ export function computeRetrospective(pointages, trips, { from, to, users = [], m
     s.personas = me ? personas(s) : [];
     s.fun = funFacts(s);
     return s;
+}
+
+/**
+ * Course de l'année : heures cumulées mois après mois des 8 premiers (personnes en équipe, chantiers en perso).
+ * Renvoie { kind, frames: [{ label, values: { nom: heures } }], names }
+ */
+function buildRace(list, trips, months, me) {
+    const nameOf = me ? (p) => (p.chantier || 'Sans chantier').trim() : (p) => p.userName || '—';
+    const totals = new Map();
+    for (const p of list) totals.set(nameOf(p), (totals.get(nameOf(p)) || 0) + workedHours(p));
+    const names = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n]) => n);
+    const keep = new Set(names);
+    const cum = new Map(names.map(n => [n, 0]));
+    const byMonth = new Map(months.map(m => [m.key, []]));
+    for (const p of list) { const k = monthKey(p.start); if (byMonth.has(k)) byMonth.get(k).push(p); }
+    const frames = months.map(m => {
+        for (const p of byMonth.get(m.key)) { const n = nameOf(p); if (keep.has(n)) cum.set(n, cum.get(n) + workedHours(p)); }
+        return { label: m.long, values: Object.fromEntries([...cum.entries()].map(([n, v]) => [n, round1(v)])) };
+    });
+    return { kind: me ? 'chantiers' : 'personnes', names, frames };
+}
+
+/** Moments forts : premiers pas et caps franchis (heures, km, chantiers), dans l'ordre chronologique */
+function buildMilestones(list, trips, me) {
+    const out = [];
+    if (!list.length) return out;
+    const first = list[0];
+    out.push({ key: dayKey(first.start), icon: '🚀', title: 'Premier pointage de la période', text: `${first.chantier || ''}${me ? '' : ` · ${first.userName || ''}`}` });
+    const hourCaps = me ? [100, 500, 1000, 1500, 2000] : [1000, 5000, 10000, 15000, 20000];
+    let total = 0, ci = 0;
+    const seen = new Set();
+    const chantierCaps = me ? [10, 25, 50] : [10, 25, 50, 100];
+    let cci = 0;
+    for (const p of list) {
+        total += workedHours(p);
+        while (ci < hourCaps.length && total >= hourCaps[ci]) {
+            out.push({ key: dayKey(p.start), icon: '⏱️', title: `${fmtInt(hourCaps[ci])}ᵉ heure`, text: `sur le chantier ${p.chantier || ''}` });
+            ci++;
+        }
+        const c = (p.chantier || '').trim();
+        if (c && !seen.has(c)) {
+            seen.add(c);
+            if (cci < chantierCaps.length && seen.size === chantierCaps[cci]) { out.push({ key: dayKey(p.start), icon: '🏠', title: `${chantierCaps[cci]}ᵉ chantier différent`, text: c }); cci++; }
+        }
+    }
+    const kmCaps = me ? [1000, 2500, 5000, 10000] : [10000, 25000, 50000, 100000];
+    let km = 0, ki = 0;
+    for (const t of [...trips].sort((a, b) => a.day.localeCompare(b.day))) {
+        km += t.km || 0;
+        while (ki < kmCaps.length && km >= kmCaps[ki]) { out.push({ key: t.day, icon: '🚐', title: `${fmtInt(kmCaps[ki])}ᵉ kilomètre`, text: 'sur la route des chantiers' }); ki++; }
+    }
+    return out.sort((a, b) => a.key.localeCompare(b.key));
+}
+
+/** Les 4 saisons (météorologiques) : heures, jours, chantier phare */
+function buildSeasons(list, me) {
+    const defs = [
+        { id: 'hiver', name: 'Hiver', icon: '❄️', months: [11, 0, 1] },
+        { id: 'printemps', name: 'Printemps', icon: '🌷', months: [2, 3, 4] },
+        { id: 'ete', name: 'Été', icon: '☀️', months: [5, 6, 7] },
+        { id: 'automne', name: 'Automne', icon: '🍂', months: [8, 9, 10] },
+    ];
+    return defs.map(d => {
+        const items = list.filter(p => d.months.includes(p.start.getMonth()));
+        const days = new Set(items.map(p => `${p.uid}|${dayKey(p.start)}`));
+        const hours = items.reduce((a, p) => a + workedHours(p), 0);
+        const byC = new Map();
+        for (const p of items) byC.set(p.chantier, (byC.get(p.chantier) || 0) + workedHours(p));
+        const top = [...byC.entries()].sort((a, b) => b[1] - a[1])[0];
+        const starts = me ? items.map(p => minutesOfDay(p.start)) : [];
+        return { id: d.id, name: d.name, icon: d.icon, hours: round1(hours), days: days.size, top: top ? top[0] : null,
+            avgDay: days.size ? round1(hours / days.size) : 0, earliest: starts.length ? fmtMinutes(Math.min(...starts)) : null };
+    });
 }
 
 /** Équivalences parlantes pour les grands nombres */

@@ -108,6 +108,12 @@ function storySlides(s, name) {
             </div>` });
     }
 
+    if (s.milestones.length > 2) {
+        slides.push({ theme: 'milestones', html: `
+            <div class="retro-s-kicker">Les moments forts</div>
+            <ol class="retro-s-timeline">${s.milestones.slice(0, 6).map(m => `<li><span>${m.icon}</span><div><b>${esc(m.title)}</b><em>${esc(shortDay(m.key))}</em></div></li>`).join('')}</ol>` });
+    }
+
     if (me && s.personas.length) {
         slides.push({ theme: 'persona', html: `
             <div class="retro-s-kicker">Ton profil</div>
@@ -174,6 +180,7 @@ export function openStory(s, name) {
         bars[index].style.animation = `retro-progress ${DURATION}ms linear forwards`;
         animateCounters(stage);
         paused = false; overlay.classList.remove('is-paused');
+        if (slide.theme === 'outro') confetti(overlay.querySelector('.retro-story-frame'));
         if (index === slides.length - 1) { clearTimeout(timer); bars[index].style.animation = 'none'; bars[index].style.width = '100%'; }
         else schedule(DURATION);
     };
@@ -202,6 +209,136 @@ export function openStory(s, name) {
     overlay.querySelector('.retro-story-x').focus({ preventScroll: true });
 }
 
+/** Pluie de confettis (canvas posé dans `host`, retiré tout seul) */
+export function confetti(host) {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const c = document.createElement('canvas');
+    c.className = 'retro-confetti';
+    host.appendChild(c);
+    const W = c.width = host.clientWidth * devicePixelRatio, H = c.height = host.clientHeight * devicePixelRatio;
+    const ctx = c.getContext('2d');
+    const colors = ['#fde68a', '#f472b6', '#a78bfa', '#67e8f9', '#86efac', '#fff'];
+    const bits = Array.from({ length: 160 }, () => ({
+        x: W * Math.random(), y: -H * Math.random() * 0.6, vx: (Math.random() - 0.5) * 3 * devicePixelRatio, vy: (2 + Math.random() * 3) * devicePixelRatio,
+        s: (5 + Math.random() * 6) * devicePixelRatio, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, color: colors[(Math.random() * colors.length) | 0],
+    }));
+    const t0 = performance.now();
+    const frame = (t) => {
+        ctx.clearRect(0, 0, W, H);
+        for (const b of bits) {
+            b.x += b.vx; b.y += b.vy; b.vy += 0.04 * devicePixelRatio; b.r += b.vr;
+            ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.fillStyle = b.color; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); ctx.restore();
+        }
+        if (t - t0 < 4500 && c.isConnected) requestAnimationFrame(frame); else c.remove();
+    };
+    requestAnimationFrame(frame);
+}
+
+/** Course de l'année : barres qui se doublent mois après mois */
+function raceHTML(s) {
+    if (!s.race?.names.length || s.race.frames.length < 2) return '';
+    return `
+        <section class="retro-card retro-span-2 retro-race-card">
+            <h3>La course de l'année <small>${s.race.kind === 'personnes' ? 'heures cumulées par personne' : 'heures cumulées par chantier'}</small></h3>
+            <div class="retro-race" style="--n:${s.race.names.length}">
+                ${s.race.names.map((n, i) => `<div class="retro-race-row" data-name="${esc(n)}" style="--i:${i}"><span class="retro-race-name">${esc(n)}</span><div class="retro-race-track"><i class="retro-race-c${i % 6}"></i></div><b>0</b></div>`).join('')}
+            </div>
+            <div class="retro-race-ctrl">
+                <button type="button" class="retro-race-play" aria-label="Lecture">▶</button>
+                <input type="range" min="0" max="${s.race.frames.length - 1}" value="0" aria-label="Mois">
+                <span class="retro-race-month" aria-live="polite"></span>
+            </div>
+        </section>`;
+}
+
+function bindRace(root, s) {
+    const card = root.querySelector('.retro-race-card');
+    if (!card) return;
+    const rows = new Map([...card.querySelectorAll('.retro-race-row')].map(r => [r.dataset.name, r]));
+    const monthEl = card.querySelector('.retro-race-month');
+    const slider = card.querySelector('input[type=range]');
+    const play = card.querySelector('.retro-race-play');
+    const final = Math.max(...Object.values(s.race.frames.at(-1).values), 1);
+    let frame = 0, timer = null;
+    const showFrame = (k) => {
+        frame = k; slider.value = k;
+        const f = s.race.frames[k];
+        const max = Math.max(...Object.values(f.values), final * 0.15);
+        const order = [...s.race.names].sort((a, b) => f.values[b] - f.values[a]);
+        order.forEach((n, pos) => {
+            const row = rows.get(n);
+            row.style.setProperty('--pos', pos);
+            row.querySelector('i').style.width = `${(f.values[n] / max * 100).toFixed(1)}%`;
+            row.querySelector('b').textContent = fmtInt(f.values[n]) + ' h';
+            row.classList.toggle('is-lead', pos === 0 && f.values[n] > 0);
+        });
+        monthEl.textContent = f.label;
+    };
+    const stop = () => { clearInterval(timer); timer = null; play.textContent = '▶'; play.setAttribute('aria-label', 'Lecture'); };
+    const start = () => {
+        if (frame >= s.race.frames.length - 1) showFrame(0);
+        play.textContent = '❚❚'; play.setAttribute('aria-label', 'Pause');
+        timer = setInterval(() => { if (!card.isConnected || frame >= s.race.frames.length - 1) { stop(); return; } showFrame(frame + 1); }, 900);
+    };
+    play.onclick = () => (timer ? stop() : start());
+    slider.oninput = () => { stop(); showFrame(Number(slider.value)); };
+    showFrame(0);
+    // Démarre toute seule la première fois qu'elle apparaît à l'écran
+    if ('IntersectionObserver' in window) {
+        const raceObserver = new IntersectionObserver((items) => { if (items[0].isIntersecting) { raceObserver.disconnect(); setTimeout(start, 500); } }, { threshold: 0.5 });
+        raceObserver.observe(card);
+    } else showFrame(s.race.frames.length - 1);
+}
+
+function milestonesHTML(s) {
+    if (s.milestones.length < 2) return '';
+    return `
+        <section class="retro-card retro-span-2">
+            <h3>Les moments forts</h3>
+            <ol class="retro-timeline">${s.milestones.map(m => `
+                <li><span class="retro-timeline-dot">${m.icon}</span><time>${esc(shortDay(m.key))} ${m.key.slice(0, 4)}</time><b>${esc(m.title)}</b><small>${esc(m.text)}</small></li>`).join('')}
+            </ol>
+        </section>`;
+}
+
+function seasonsHTML(s) {
+    if (!s.seasons?.some(x => x.hours)) return '';
+    const max = Math.max(...s.seasons.map(x => x.hours), 1);
+    return `
+        <section class="retro-card retro-span-2">
+            <h3>Les 4 saisons</h3>
+            <div class="retro-seasons">${s.seasons.map(x => `
+                <div class="retro-season is-${x.id}${x.hours === max ? ' is-top' : ''}">
+                    <span class="retro-season-i">${x.icon}</span>
+                    <b>${esc(x.name)}</b>
+                    <strong>${fmtInt(x.hours)} h</strong>
+                    <div class="retro-season-bar"><i style="--w:${(x.hours / max * 100).toFixed(1)}%"></i></div>
+                    <small>${x.days} ${s.scope === 'me' ? 'jours' : 'journées'} · ${dec(x.avgDay)} h / jour</small>
+                    ${x.top ? `<small>Chantier phare : <em>${esc(x.top)}</em></small>` : ''}
+                </div>`).join('')}
+            </div>
+        </section>`;
+}
+
+function monthDetailHTML(s, m) {
+    const i = s.months.indexOf(m);
+    const prev = s.months[i - 1];
+    const diff = prev && prev.hours ? (m.hours - prev.hours) / prev.hours * 100 : null;
+    return `
+        <div class="retro-month-detail">
+            <div class="retro-month-head"><b>${esc(m.long)}</b>${diff != null ? `<span class="${diff >= 0 ? 'is-up' : 'is-down'}">${diff >= 0 ? '▲' : '▼'} ${dec(Math.abs(diff), 0)} % vs ${esc(prev.label)}</span>` : ''}</div>
+            <div class="retro-month-stats">
+                <div><b>${fmtHours(m.hours)}</b><small>travaillées</small></div>
+                <div><b>${m.days}</b><small>jours</small></div>
+                <div><b>${m.chantierCount}</b><small>chantiers</small></div>
+                <div><b>${fmtInt(m.km)}</b><small>km</small></div>
+                ${s.scope === 'team' ? `<div><b>${m.people}</b><small>personnes</small></div>` : ''}
+                ${m.newChantiers ? `<div><b>${m.newChantiers}</b><small>nouveaux chantiers</small></div>` : ''}
+            </div>
+            ${m.top.length ? `<p>Top : ${m.top.map((c, k) => `<span>${k + 1}. ${esc(c.name)} <em>${fmtHours(c.hours)}</em></span>`).join('')}</p>` : ''}
+        </div>`;
+}
+
 // ---------------------------------------------------------------------------------------------
 // TABLEAU DE BORD
 // ---------------------------------------------------------------------------------------------
@@ -211,12 +348,13 @@ function monthsChart(s) {
     return `
         <div class="retro-bars">
             ${s.months.map(m => `
-                <div class="retro-bar${s.bestMonth?.key === m.key ? ' is-top' : ''}" title="${esc(m.long)} : ${fmtHours(m.hours)} · ${m.days} jours">
+                <button type="button" class="retro-bar${s.bestMonth?.key === m.key ? ' is-top' : ''}" data-month="${m.key}" title="${esc(m.long)} : ${fmtHours(m.hours)} · ${m.days} jours">
                     <b>${m.hours ? fmtInt(m.hours) : ''}</b>
                     <i style="--h:${(m.hours / max * 100).toFixed(1)}%"></i>
                     <em>${esc(m.label)}${m.key.endsWith('-01') || m === s.months[0] ? `<small>${m.year}</small>` : ''}</em>
-                </div>`).join('')}
-        </div>`;
+                </button>`).join('')}
+        </div>
+        <div class="retro-month-slot"></div>`;
 }
 
 function calendarHeatmap(s) {
@@ -384,9 +522,11 @@ export function renderRetrospective(container, s, { name = '', controls = '' } =
 
             <div class="retro-grid">
                 <section class="retro-card retro-span-2">
-                    <h3>Heures par mois</h3>
+                    <h3>Heures par mois <small>touchez un mois pour le détail</small></h3>
                     ${monthsChart(s)}
                 </section>
+
+                ${raceHTML(s)}
 
                 <section class="retro-card retro-span-2">
                     <h3>Calendrier de l'année <small>${me ? 'heures par jour' : 'heures cumulées par jour'}</small></h3>
@@ -414,6 +554,9 @@ export function renderRetrospective(container, s, { name = '', controls = '' } =
                     <h4>Heure de début des pointages</h4>
                     ${startHistogram(s)}
                 </section>
+
+                ${milestonesHTML(s)}
+                ${seasonsHTML(s)}
 
                 ${s.km ? `<section class="retro-card retro-span-2">
                     <h3>Kilomètres par mois <small>${fmtInt(s.km)} km · ${fmtInt(s.tripCount)} trajets</small></h3>
@@ -459,6 +602,16 @@ export function renderRetrospective(container, s, { name = '', controls = '' } =
         </div>`;
 
     container.querySelector('[data-story]')?.addEventListener('click', () => openStory(s, name));
+    // Détail d'un mois
+    const slot = container.querySelector('.retro-month-slot');
+    container.querySelectorAll('[data-month]').forEach(btn => btn.onclick = () => {
+        const open = btn.classList.contains('is-open');
+        container.querySelectorAll('[data-month]').forEach(b => { b.classList.remove('is-open'); b.setAttribute('aria-pressed', 'false'); });
+        if (open) { slot.innerHTML = ''; return; }
+        btn.classList.add('is-open'); btn.setAttribute('aria-pressed', 'true');
+        slot.innerHTML = monthDetailHTML(s, s.months.find(m => m.key === btn.dataset.month));
+    });
+    bindRace(container, s);
 
     // Les compteurs et barres s'animent quand ils entrent à l'écran
     const root = container.querySelector('.retro');
