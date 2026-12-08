@@ -1,5 +1,12 @@
 export const updatesLog = [
     {
+        version: 'v4.18.1',
+        date: '8 décembre 2026',
+        changes: [
+            "**Rétrospective à portée de main** : une carte « Ta rétrospective est prête » en haut du Planning ouvre directement votre année en story. Pour l'admin, la carte du tableau de bord ouvre la rétrospective de l'équipe.",
+        ]
+    },
+    {
         version: 'v4.18.0',
         date: '7 décembre 2026',
         changes: [
