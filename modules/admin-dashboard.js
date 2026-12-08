@@ -4,6 +4,7 @@ import { getWeekDateRange, formatMilliseconds } from "./utils.js";
 import { getUsers, getActiveChantiers } from "./data-service.js";
 import { getDocsFast } from "./fast-data.js";
 import { resume } from "./fiches-controle.js";
+import { retroBannerHTML, bindRetroBanner } from "./retro-banner.js";
 
 // --- VARIABLES GLOBALES POUR LES CARTES NAVIGABLES ---
 let globalWeekOffset = 0;
@@ -139,6 +140,7 @@ export async function render() {
     pageContent.innerHTML = `
         <div class="max-w-7xl mx-auto space-y-8">
             <h2 class="text-2xl font-bold" style="color: var(--color-text-base);">Tableau de Bord Administrateur</h2>
+            ${retroBannerHTML({ team: true })}
 
             <section aria-labelledby="todo-title">
                 <h3 id="todo-title" class="kpi-label mb-3">Aujourd'hui · à traiter</h3>
@@ -216,6 +218,7 @@ export async function render() {
             </div>
         </div>
     `;
+    bindRetroBanner(pageContent);
     
     setTimeout(() => {
         if (!document.getElementById('user-stats-list')) return; // page quittée entre-temps

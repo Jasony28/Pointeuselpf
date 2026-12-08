@@ -4249,3 +4249,21 @@ button.retro-bar:focus-visible { outline: 2px solid var(--color-primary); outlin
 .retro-s-timeline b { display: block; font-size: 1rem; }
 .retro-s-timeline em { font-style: normal; font-size: .75rem; opacity: .7; }
 .retro-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+
+/* Rétrospective : carte des tableaux de bord (modules/retro-banner.js) */
+.retro-banner { position: relative; overflow: hidden; isolation: isolate; width: 100%; display: flex; align-items: center; gap: .9rem; text-align: left; cursor: pointer;
+    padding: 1rem 1.1rem; border: 0; border-radius: var(--radius-xl); color: #fff; font: inherit;
+    background: linear-gradient(120deg, color-mix(in oklab, var(--color-primary) 85%, #000), color-mix(in oklab, var(--color-primary) 55%, #ec4899) 60%, color-mix(in oklab, var(--color-primary) 40%, #f59e0b));
+    box-shadow: var(--shadow-md); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.retro-banner:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.retro-banner:focus-visible { outline: 3px solid var(--color-primary-ring); outline-offset: 2px; }
+.retro-banner-glow { position: absolute; z-index: -1; width: 180px; height: 180px; border-radius: 50%; background: #fff; opacity: .16; filter: blur(30px); top: -90px; right: 10%; animation: retro-float 9s ease-in-out infinite alternate; }
+.retro-banner-icon { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; font-size: 1.4rem; border-radius: 50%; background: rgba(255,255,255,.2); animation: retro-twinkle 2.4s ease-in-out infinite; }
+@keyframes retro-twinkle { 50% { transform: scale(1.12) rotate(12deg); } }
+.retro-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.retro-banner-text b { font-family: var(--font-display); font-size: 1rem; font-weight: 800; }
+.retro-banner-text small { font-size: .78rem; opacity: .88; line-height: 1.35; }
+.retro-banner-cta { flex: none; display: inline-flex; align-items: center; gap: .35rem; background: #fff; color: color-mix(in oklab, var(--color-primary) 80%, #000); font-weight: 700; font-size: .85rem; padding: .5rem .9rem; border-radius: 999px; }
+.retro-banner-cta span { font-size: .65rem; }
+@media (max-width: 420px) { .retro-banner-cta { padding: .5rem .7rem; } .retro-banner-cta { font-size: 0; gap: 0; } .retro-banner-cta span { font-size: .8rem; } }
+@media (prefers-reduced-motion: reduce) { .retro-banner-glow, .retro-banner-icon { animation: none; } }

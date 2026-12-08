@@ -1,5 +1,6 @@
 import { collection, query, where, orderBy, getDocs, doc, getDoc, addDoc, setDoc, deleteDoc, serverTimestamp, updateDoc, limit, onSnapshot, Timestamp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 import { db, currentUser, pageContent, showInfoModal, showToast, navigateTo } from "../app.js";
+import { retroBannerHTML, bindRetroBanner } from "./retro-banner.js";
 import { getWeekDateRange, formatMilliseconds } from "./utils.js";
 import { getActiveChantiers, getTeamMembers } from "./data-service.js";
 import { rebuildDayTrips, localDateKey, isDayOver, returnTripId, DEPOT_ADDRESS } from "./trips.js";
@@ -43,6 +44,7 @@ export async function render() {
             <div id="profile-reminder" class="hidden"></div>
             <div id="live-tracker-container" class="p-6 rounded-lg shadow-lg" style="background-color: var(--color-surface); border: 1px solid var(--color-border);"></div>
             <div id="fiche-controle-card" hidden></div>
+            ${retroBannerHTML()}
             <button type="button" id="fuelShortcut" class="fu-shortcut"${currentUser?.isDriver === true ? '' : ' hidden'}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h12M4 22V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v17M4 10h10M14 13h2a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>
                 <span><b>J'ai fait le plein</b><small>Noter les litres, le prix et la photo du ticket</small></span>
@@ -115,6 +117,7 @@ export async function render() {
         </div>
     `;
     document.getElementById('fuelShortcut').onclick = () => navigateTo('user-fuel');
+    bindRetroBanner(pageContent);
 
     // ÉCOUTE DES CLICS AU NIVEAU PARENT POUR ÉVITER L'ERREUR "NULL"
     pageContent.onclick = (e) => {

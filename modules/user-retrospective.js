@@ -98,7 +98,8 @@ async function show() {
     if (!seen && stats.entries) setTimeout(() => { if (container.isConnected) openStory(stats, currentUser.displayName); }, 400);
 }
 
-export async function render() {
+export async function render(params = {}) {
     cache.clear(); // données fraîches à chaque ouverture de la page
+    if (params.scope === 'team' || params.scope === 'me') state.scope = params.scope; // depuis la carte des tableaux de bord
     await show();
 }
