@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qui me connaît le mieux</title>
+<meta name="claude:search" content="Jeu de quiz entre amis : une personne répond à dix questions sur elle-même (goûts, habitudes, enfance, rêves), puis passe le téléphone à ses amis qui doivent deviner ses réponses. Chaque réponse s'affiche bonne ou mauvaise, avec un score final et un classement. Banque de plus de cent questions à choix multiples, style jeu télé coloré à cartes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE occasion : un jeu de soirée entre amis, joyeux et franc
+   IDEA un jeu télé de canapé : grosses cartes-questions, boutons-réponses A B C D, tableau des scores
+   PICTURE la carte-question elle-même, grande, avec ses quatre réponses et la rangée de pastilles de score
+   COLOUR fond jaune soleil, cartes blanches cerclées d'encre, bleu électrique pour agir, rose pour marquer, vert et rouge pour juger
+   TYPE Fredoka (titres, ronde et ludique) + Nunito (texte)
+   LAYOUT accueil : titre et formulaire à gauche, éventail de cartes à droite ; ensuite une colonne de jeu centrée ; téléphone : tout empilé */
+:root{color-scheme:light dark;--bg:light-dark(#ffd43b,#1c1330);--card:light-dark(#ffffff,#2a1f44);--ink:light-dark(#1d1a16,#f6f1e7);--soft:light-dark(#fff6cf,#241a3a);--muted:light-dark(#5b5345,#c9bfdc);--blue:light-dark(#2340ff,#8d98ff);--onblue:light-dark(#ffffff,#16102a);--pink:light-dark(#ff3d7f,#ff6f9f);--ok:light-dark(#11994a,#3ddc84);--okbg:light-dark(#d8f7e3,#173d2a);--ko:light-dark(#dc2f2a,#ff7a72);--kobg:light-dark(#ffe0dc,#47202a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.disp{font-family:Fredoka,Nunito,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:3px solid var(--ink);background:var(--card)}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px Fredoka,sans-serif;background:none;border:0;padding:0;cursor:pointer}
+.logo svg{flex:none}
+.tag{font-weight:800;font-size:14px;color:var(--muted)}
+main{padding:clamp(20px,4vw,48px) max(5vw,16px) 64px;max-width:1240px;margin:0 auto}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:clamp(18px,3vw,28px)}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.home h1{font-size:clamp(40px,6vw,64px);font-weight:700;text-wrap:balance}
+.lead{font-size:17px;max-width:36em;margin:14px 0 22px}
+label.l{display:block;font-weight:800;margin:0 0 6px}
+.in{width:100%;font-size:16px;padding:12px 14px;border:3px solid var(--ink);border-radius:14px;background:var(--soft);min-height:48px}
+.in:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.seg button{min-width:56px;min-height:44px;border:3px solid var(--ink);border-radius:999px;background:var(--card);font-weight:800;cursor:pointer;padding:0 16px}
+.seg button[aria-pressed=true]{background:var(--pink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border:3px solid var(--ink);border-radius:16px;background:var(--blue);color:var(--onblue);font-weight:800;font-size:17px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn.small{min-height:44px;font-size:15px;padding:0 16px}
+.link{background:none;border:0;padding:8px 2px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.fan{position:relative;height:440px}
+.mini{position:absolute;width:min(330px,80%);left:50%;top:50%;padding:18px 18px 14px}
+.mini h3{font-size:21px;margin:8px 0 12px}
+.mini .o{border:2px solid var(--ink);border-radius:10px;padding:6px 10px;margin:6px 0;font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.mini .o.ok{background:var(--okbg);border-color:var(--ok)}
+.chip{display:inline-block;background:var(--pink);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px;border:2px solid var(--ink)}
+.saved{margin-top:22px;display:grid;gap:12px}
+details.code{margin-top:18px}
+details.code summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+textarea.in{min-height:90px;resize:vertical;font-size:14px;overflow-wrap:anywhere}
+.game{max-width:760px;margin:0 auto}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.meta b{font:600 18px Fredoka,sans-serif}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.dot{width:26px;height:26px;border-radius:50%;border:3px solid var(--ink);background:var(--card);display:grid;place-items:center}
+.dot.cur{background:var(--pink)}
+.dot.ok{background:var(--ok)}
+.dot.ko{background:var(--ko)}
+.dot svg{width:12px;height:12px}
+.q{position:relative}
+.q h2{font-size:clamp(26px,4.2vw,40px);font-weight:600;margin:14px 0 22px;text-wrap:balance}
+.num{position:absolute;right:18px;top:-22px;width:56px;height:56px;border-radius:50%;background:var(--blue);color:var(--onblue);border:3px solid var(--ink);display:grid;place-items:center;font:700 22px Fredoka,sans-serif}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;padding:10px 14px;border:3px solid var(--ink);border-radius:16px;background:var(--soft);font-weight:800;font-size:17px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s}
+.opt:hover:not(:disabled){transform:translate(-1px,-1px)}
+.opt:disabled{cursor:default}
+.opt .k{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font:700 16px Fredoka,sans-serif;background:var(--card)}
+.opt .t{flex:1}
+.opt.ok{background:var(--okbg);border-color:var(--ok);box-shadow:3px 3px 0 var(--ok)}
+.opt.ok .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.ko{background:var(--kobg);border-color:var(--ko);box-shadow:3px 3px 0 var(--ko)}
+.opt.ko .k{background:var(--ko);color:#fff;border-color:var(--ko)}
+.opt.dim{opacity:.5}
+.verdict{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 16px;border-radius:16px;border:3px solid;font-weight:800}
+.verdict.ok{border-color:var(--ok);background:var(--okbg)}
+.verdict.ko{border-color:var(--ko);background:var(--kobg)}
+.verdict .ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.verdict.ok .ic{background:var(--ok)}
+.verdict.ko .ic{background:var(--ko)}
+.verdict big{display:block;font:700 22px Fredoka,sans-serif}
+.verdict span{font-weight:600}
+.actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px}
+.custom{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.custom .in{flex:1 1 220px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,36px);align-items:center}
+.big{font:700 clamp(72px,14vw,128px)/.9 Fredoka,sans-serif;color:var(--blue)}
+.big small{font-size:.4em;color:var(--ink)}
+.score h2{font-size:clamp(28px,4vw,40px)}
+.recap{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.recap li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:12px;border:2px solid var(--ink);border-radius:14px;background:var(--soft)}
+.recap .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.recap .y{background:var(--ok)}.recap .n{background:var(--ko)}
+.recap p{margin:0}
+.recap .a{font-size:15px;color:var(--muted)}
+.board{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.board li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center}
+.board .bar{height:12px;border-radius:6px;background:var(--soft);border:2px solid var(--ink);overflow:hidden;margin-top:4px}
+.board .bar i{display:block;height:100%;background:var(--pink)}
+.board b.r{font:700 18px Fredoka,sans-serif}
+.board .s{white-space:nowrap;font-weight:800}
+.hand{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.hand h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:10px}
+.muted{color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.pop{animation:pop .35s cubic-bezier(.2,1.4,.5,1)}
+@keyframes pop{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.btn,.opt{transition:none}}
+@media(max-width:760px){.home,.hand{grid-template-columns:minmax(0,1fr)}.fan{height:300px;order:-1}.home .form{order:1}.mini{width:min(260px,72%);padding:12px}.mini h3{font-size:17px}.mini .o{font-size:13px;padding:4px 8px}}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:56px}.score{grid-template-columns:minmax(0,1fr)}.num{width:46px;height:46px;font-size:18px;top:-18px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="logo" data-act="home" aria-label="Accueil">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="30" height="30" rx="9" fill="#ff3d7f" stroke="currentColor" stroke-width="3"/><path d="M12.5 13a4.5 4.5 0 1 1 6.6 4c-1.4.8-2.1 1.6-2.1 3.2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="25" r="1.9" fill="#fff"/></svg>
+    Qui me connaît ?
+  </button>
+  <span class="tag" id="tag"></span>
+</header>
+<main id="app"></main>
+<script>
+{
+const RAW=`Bouffe;Quel est [ton|le] plat préféré[| {de}] ?;Pizza;Sushis;Burger;Pâtes
+Bouffe;[Tu es|{n} est] plutôt sucré ou salé ?;Sucré;Salé;Les deux sans hésiter;Ça dépend de l'heure
+Bouffe;Quelle est [ta|la] boisson préférée[| {de}] ?;Café;Thé;Soda;Jus de fruits
+Bouffe;Quel aliment [tu détestes|{n} déteste] le plus ?;Les endives;Les olives;Le poisson;Les champignons
+Bouffe;Quel est [ton|le] dessert préféré[| {de}] ?;Tiramisu;Crêpes;Mousse au chocolat;Glace
+Bouffe;Quel est [ton|le] fast-food préféré[| {de}] ?;McDo;Burger King;KFC;Quick
+Bouffe;Quelle est [ta|la] pizza idéale[| {de}] ?;Margherita;4 fromages;Reine;Hawaïenne à l'ananas
+Bouffe;Au resto, [tu prends|{n} prend]…;Toujours la même chose;Le plat du jour;Le truc le plus bizarre;Comme la personne d'à côté
+Bouffe;Quelle cuisine du monde [tu préfères|{n} préfère] ?;Italienne;Japonaise;Mexicaine;Indienne
+Bouffe;Au petit-déjeuner, [tu manges|{n} mange]…;Rien du tout;Des tartines;Des céréales;Salé, œufs et bacon
+Bouffe;Quelle sauce [tu mets|{n} met] partout ?;Ketchup;Mayonnaise;Sauce piquante;Sauce samouraï
+Bouffe;Quel bonbon [tu préfères|{n} préfère] ?;Fraises Tagada;Crocodiles;Dragibus;Chamallows
+Bouffe;Quel chocolat [tu préfères|{n} préfère] ?;Noir;Au lait;Blanc;Aucun, pas fan
+Bouffe;Les frites, [tu les manges|{n} les mange]…;Avec mayo;Avec ketchup;Nature;Pas fan de frites
+Bouffe;En cuisine, [tu es|{n} est]…;Un vrai chef;Plutôt doué;Pâtes et c'est tout;Un danger public
+Bouffe;Quel serait [ton|le] dernier repas sur Terre[| {de}] ?;Burger-frites;Plateau de fruits de mer;Le plat de maman;Raclette
+Bouffe;En soirée, [tu bois|{n} boit] surtout…;Bière;Vin;Cocktail;Sans alcool
+Bouffe;Combien de cafés par jour[ bois-tu| pour {n}] ?;Zéro;Un seul;Deux ou trois;Quatre et plus
+Goûts;Quelle est [ta|la] couleur préférée[| {de}] ?;Bleu;Rouge;Noir;Vert
+Goûts;Quelle saison [tu préfères|{n} préfère] ?;Printemps;Été;Automne;Hiver
+Goûts;Quel est [ton |l']animal préféré[| {de}] ?;Chien;Chat;Cheval;Panda
+Goûts;Quel style de musique [tu écoutes|{n} écoute] le plus ?;Rap;Pop;Rock;Électro
+Goûts;Quel genre de film [tu préfères|{n} préfère] ?;Comédie;Action;Horreur;Romance
+Goûts;[Tes|Les] vacances idéales[| {de}], c'est…;La plage;La montagne;Une grande ville;La campagne
+Goûts;Quel sport [tu regardes|{n} regarde] le plus ?;Football;Tennis;Basket;Aucun, trop ennuyeux
+Goûts;Quel genre de série [tu regardes|{n} regarde] en boucle ?;Policier;Science-fiction;Téléréalité;Sitcom
+Goûts;Les jeux vidéo, pour [toi|{n}], c'est…;Une passion;De temps en temps;Seulement sur téléphone;Jamais
+Goûts;Quel réseau social [tu utilises|{n} utilise] le plus ?;Instagram;TikTok;Snapchat;WhatsApp
+Goûts;Quelle est [ta|la] soirée idéale[| {de}] ?;Canapé et série;Resto entre amis;Boîte de nuit;Jeux de société
+Goûts;[Tu préfères|{n} préfère]…;Le lever de soleil;Le coucher de soleil;Les deux;Dormir à ces heures-là
+Goûts;Combien de livres [tu lis|{n} lit] par an ?;Aucun;Un ou deux;Une dizaine;Plus de vingt
+Goûts;Quelle est [ta|la] destination de rêve[| {de}] ?;Japon;New York;Bali;Islande
+Goûts;Quelle est [ta|la] voiture de rêve[| {de}] ?;Tesla;Porsche;Un van aménagé;Pas besoin de voiture
+Goûts;Sous la douche, [tu chantes|{n} chante]…;Toujours;Parfois;Jamais;Des concerts entiers
+Goûts;Quel est [ton|le] genre d'humour[| {de}] ?;Second degré;Blagues nulles;Humour noir;Imitations
+Goûts;Quelle fête [tu préfères|{n} préfère] ?;Noël;Anniversaire;Nouvel an;Halloween
+Goûts;Quel parfum de glace [tu choisis|{n} choisit] ?;Vanille;Chocolat;Fraise;Pistache
+Goûts;De quel instrument [tu rêves|{n} rêve] de jouer ?;Guitare;Piano;Batterie;Aucun
+Goûts;Plutôt chien ou chat[| pour {n}] ?;Chien;Chat;Les deux;Aucun des deux
+Goûts;Quel est [ton|le] style vestimentaire[| {de}] ?;Sportswear;Chic;Décontracté;Ce qui traîne sur la chaise
+Goûts;Quel super-pouvoir [tu choisirais|{n} choisirait] ?;Voler;Se téléporter;Lire dans les pensées;Être invisible
+Caractère;Quelle est [ta|la] plus grande qualité[| {de}] ?;La gentillesse;L'humour;La loyauté;La générosité
+Caractère;Quel est [ton|le] plus gros défaut[| {de}] ?;L'entêtement;L'impatience;Le désordre;Les retards
+Caractère;À un rendez-vous, [tu es|{n} est]…;En avance;Pile à l'heure;5 minutes en retard;En retard légendaire
+Caractère;En groupe, [tu es|{n} est] plutôt…;Très sociable;Discret;Ça dépend des gens;En mode ermite
+Caractère;Quand [tu es|{n} est] en colère…;Ça explose direct;Bouderie silencieuse;Oublié en 5 minutes;Rancune éternelle
+Caractère;Quelle est [ta|la] plus grande peur[| {de}] ?;Les araignées;Le vide;Le noir;Les serpents
+Caractère;Devant un film triste, [tu pleures|{n} pleure]…;Souvent;Parfois;Jamais;Seulement aux dessins animés
+Caractère;Quel est [ton|le] rôle[| {de}] dans la bande ?;Faire rire;Tout organiser;Écouter tout le monde;Arriver en retard
+Caractère;[Tu es|{n} est] plutôt…;Du matin;Du soir;Des deux;Toujours fatigué
+Caractère;Quand [tu perds|{n} perd] à un jeu…;Ça part en crise;Un peu vexé;Aucun souci;Ça n'arrive jamais, soi-disant
+Caractère;Avec l'argent, [tu es|{n} est]…;Dépensier;Économe;Généreux avec les autres;Tout part dans la bouffe
+Caractère;[Ta|La] chambre[| {de}], c'est…;Impeccable;Un bazar organisé;Le chaos total;Ça dépend des semaines
+Caractère;Pour prendre une décision, chez [toi|{n}] c'est…;Deux secondes chrono;Des heures d'hésitation;L'avis de tout le monde;Les autres choisissent
+Caractère;Sous la pression, chez [toi|{n}] c'est…;Le calme olympien;La panique;Les blagues;Tout organiser
+Caractère;Pour mentir, [tu es|{n} est]…;Très doué;Nul, ça se voit;Fou rire immédiat;Incapable de mentir
+Caractère;[Tu es|{n} est] romantique ?;Très;Un peu;Pas du tout;En secret
+Caractère;Qu'est-ce qui [t'énerve|énerve {n}] le plus ?;Les retards;Les bruits de bouche;L'injustice;Qu'on coupe la parole
+Caractère;[Tu ris|{n} rit]…;De tout;Aux blagues nulles;Rarement;Aux pires moments
+Caractère;Malade, [tu es|{n} est]…;Très douillet;Increvable;Malade imaginaire;Comme si de rien n'était
+Habitudes;Combien d'heures [tu dors|{n} dort] par nuit ?;Moins de 6 h;6 à 7 h;8 h;Plus de 9 h
+Habitudes;Le matin, [tu prends ton|{n} prend son] téléphone…;Dès le réveil;Après le café;Après la douche;Le plus tard possible
+Habitudes;Le sport, [tu en fais|{n} en fait]…;Tous les jours;Quelques fois par semaine;Rarement;Jamais, vive le canapé
+Habitudes;La douche, [tu la prends|{n} la prend]…;Le matin;Le soir;Matin et soir;Ça dépend
+Habitudes;Au réveil, chez [toi|{n}] c'est…;Debout direct;Trois snoozes minimum;Pas besoin de réveil;Quelqu'un doit venir secouer
+Habitudes;Les messages vocaux, pour [toi|{n}], c'est…;Fan absolu;Horreur totale;Écoutés en vitesse x2;Jamais écoutés
+Habitudes;[Ta|La] batterie de téléphone[| {de}] est…;Toujours à 100 %;Toujours dans le rouge;Batterie externe partout;Jamais regardée
+Habitudes;Combien de notifications non lues[ as-tu| chez {n}] ?;Zéro, toujours;Quelques-unes;Plus de 100;Plus de 1000
+Habitudes;Les courses, [tu les fais|{n} les fait]…;Avec une liste;Au feeling;En ligne;Le moins possible
+Habitudes;[Ton|Le] dimanche matin[| {de}], c'est…;Grasse matinée;Sport;Brunch;Ménage
+Habitudes;Pour se déplacer, [tu prends|{n} prend]…;La voiture;Le vélo;Les transports en commun;La marche
+Habitudes;Les écouteurs, [tu les as|{n} les a]…;Toute la journée;En déplacement;Pour les podcasts;Rarement
+Habitudes;Les vacances, [tu les organises|{n} les organise]…;Tout planifié;Improvisation totale;Moitié-moitié;Les autres s'en chargent
+Habitudes;Les cadeaux, [tu les achètes|{n} les achète]…;À la dernière minute;Des semaines avant;Faits maison;En enveloppe
+Habitudes;Dans un groupe de discussion, [ton|le] style[| {de}] ?;Un message par minute;Lu sans répondre;Groupe en sourdine;Que des mèmes
+Enfance;Quel a été [ton|le] premier téléphone[| {de}] ?;Nokia;Samsung;iPhone;Sony Ericsson
+Enfance;Quel était [ton|le] dessin animé préféré[| {de}] ?;Pokémon;Dragon Ball;Totally Spies;Bob l'éponge
+Enfance;Enfant, [tu voulais|{n} voulait] devenir…;Pompier;Vétérinaire;Footballeur ou chanteur;Astronaute
+Enfance;À l'école, [tu étais|{n} était]…;Premier de la classe;Bavard;Discret;Au fond à faire rire
+Enfance;Enfant, [tu étais|{n} était]…;Sage comme une image;Une petite terreur;Toujours dans la lune;Collé aux écrans
+Enfance;Des heures de colle, [tu en as eu|{n} en a eu]…;Jamais;Une fois;Plusieurs fois;Un abonnement annuel
+Enfance;Quel était [ton|le] jouet préféré[| {de}] ?;Les Lego;Une peluche;La console;Un ballon
+Enfance;Quel plat [te rappelle|rappelle à {n}] l'enfance ?;Pâtes au beurre;Gratin de mamie;Croque-monsieur;Nuggets
+Enfance;Appareil dentaire ou lunettes[| pour {n}] ?;Appareil dentaire;Lunettes;Les deux;Aucun
+Enfance;Enfant, [tu avais|{n} avait] peur…;Du monstre sous le lit;Du dentiste;Des clowns;De rien du tout
+Enfance;Quelle était [ta|la] matière préférée[| {de}] à l'école ?;Maths;Français;Sport;Histoire
+Rêves;[Tu gagnes|{n} gagne] au loto : première chose ?;Un tour du monde;Une maison;Tout partager;Démission immédiate
+Rêves;Où [tu rêves|{n} rêve] de vivre ?;Au bord de la mer;À la montagne;Dans une grande ville;À l'étranger
+Rêves;Combien d'enfants [tu veux|{n} veut] ?;Aucun;Un;Deux;Trois ou plus
+Rêves;Pour dîner avec une star, [tu choisis|{n} choisit]…;Un sportif;Un chanteur;Un acteur;Un personnage historique
+Rêves;Sur une île déserte, [tu emportes|{n} emporte]…;Un couteau;Un téléphone;Un livre;Un ami
+Rêves;À quelle époque [tu aimerais|{n} aimerait] vivre ?;Au Moyen Âge;Dans les années 80;Dans les années 2000;Dans le futur
+Rêves;Quel talent [tu aimerais|{n} aimerait] avoir ?;Chanter;Danser;Dessiner;Parler toutes les langues
+Rêves;Le plus important dans la vie[| pour {n}] ?;La famille;Les amis;L'argent;La liberté
+Rêves;Le saut en parachute[| pour {n}] ?;Déjà fait;Oui, demain;Jamais de la vie;Peut-être un jour
+Rêves;L'animal de compagnie de rêve[| {de}] ?;Un chien;Un chat;Un reptile;Un cheval
+Rêves;Les vacances parfaites[| {de}], c'est avec…;La famille;Les amis;En amoureux;Tout seul
+Situations;Pendant une invasion de zombies, [tu es|{n} est]…;Éliminé en premier;Chef du groupe;Caché au grenier;Prêt à trahir tout le monde
+Situations;Devant un film d'horreur, chez [toi|{n}] c'est…;Les yeux grands ouverts;Derrière un coussin;Refus catégorique;Fou rire du début à la fin
+Situations;Au karaoké, [tu es|{n} est]…;Premier au micro;Partant après un verre;Jamais de la vie;Seulement en duo
+Situations;Si [tu oublies|{n} oublie] un anniversaire…;Cadeau de panique;Comme si de rien n'était;Ça n'arrive jamais;Ça arrive tout le temps
+Situations;Perdu en voiture, [ton|le] réflexe[| {de}] ?;Demander son chemin;GPS obligatoire;Tout droit avec confiance;La panique
+Situations;Une araignée dans la chambre[| {de}] ?;L'écraser;La sortir dehors;Appeler à l'aide;Déménager
+Situations;Un cadeau moche, [tu fais|{n} fait]…;Grand sourire;Honnêteté totale;Revente en ligne;Il est offert à quelqu'un d'autre
+Situations;À l'addition, [ton|le] réflexe[| {de}] ?;Tout payer;Partager au centime;Disparaître aux toilettes;La prochaine fois promis
+Situations;Une journée libre[| pour {n}], c'est…;Ne rien faire;Partir à l'aventure;Voir des amis;Dormir
+Situations;[Ton|Le] premier rendez-vous idéal[| {de}] ?;Un resto;Un ciné;Une balade;Un verre en terrasse`;
+const Q=RAW.trim().split('\n').map(l=>{const[c,t,...o]=l.split(';');return{c,t,o}});
+const KEY='quiz-amis-v1',LETTERS='ABCD';
+const OK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KO='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
+const app=document.getElementById('app'),tag=document.getElementById('tag');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const de=n=>/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(n)?"d'"+n:'de '+n;
+const txt=(s,ami,n)=>s.replace(/\[([^\]|]*)\|([^\]]*)\]/g,(m,a,b)=>ami?b:a).replaceAll('{de}',de(n)).replaceAll('{n}',n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+
+let S={scr:'home',star:'',len:10,quiz:[],board:[],draft:[],pool:[],m:0,custom:false,friend:'',step:0,picks:[],orders:[],rev:false,err:''};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.star=d.star||'';S.quiz=Array.isArray(d.quiz)?d.quiz:[];S.board=Array.isArray(d.board)?d.board:[];S.len=d.len||10}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({star:S.star,quiz:S.quiz,board:S.board,len:S.len}))}catch(e){}};
+
+const verdicts=[[100,'Âme sœur officielle','Pas une seule erreur. Respect.'],[80,'Connaît tout par cœur','Une complicité impressionnante.'],[60,'Une très belle complicité','Quelques surprises, mais l\'essentiel est là.'],[40,'Peut mieux faire','Il va falloir passer plus de soirées ensemble.'],[20,'Des progrès à faire','Vous vous connaissez depuis quand, déjà ?'],[0,'Vous vous êtes déjà rencontrés ?','Un bon prétexte pour apprendre à se connaître.']];
+
+function boardHtml(){
+  if(!S.board.length)return '<p class="muted" style="margin:8px 0 0">Personne n\'a encore joué. À qui le tour ?</p>';
+  return '<ol class="board">'+S.board.slice(0,8).map((b,i)=>`<li><b class="r">${i+1}</b><div><strong>${esc(b.f)}</strong><div class="bar"><i style="width:${Math.round(b.s/b.t*100)}%"></i></div></div><span class="s">${b.s} / ${b.t}</span></li>`).join('')+'</ol>';
+}
+function fanHtml(){
+  const n=S.star.trim()||'Léa';
+  const cards=[[4,-9,'-58%','-62%',false],[21,7,'-40%','-40%',false],[0,-2,'-50%','-50%',true]];
+  return cards.map(([qi,rot,x,y,front])=>{const q=Q[qi];return `<div class="card mini" style="transform:translate(${x},${y}) rotate(${rot}deg)" aria-hidden="true"><span class="chip">${q.c}</span><h3>${esc(txt(q.t,true,n))}</h3>${q.o.map((o,k)=>`<div class="o${front&&k===0?' ok':''}"><span>${LETTERS[k]}. ${o}</span>${front&&k===0?OK:''}</div>`).join('')}</div>`}).join('');
+}
+function home(){
+  const has=S.quiz.length>0;
+  return `<section class="home">
+  <div class="form">
+    <h1>Qui me connaît le mieux ?</h1>
+    <p class="lead">Tu réponds à quelques questions sur toi, puis tu passes le téléphone. Tes amis devinent tes réponses, une par une, et on voit tout de suite qui a juste. ${Q.length} questions sur tes goûts, tes habitudes, ton enfance et tes rêves.</p>
+    <form class="card" id="newf">
+      <label class="l" for="star">Ton prénom</label>
+      <input class="in" id="star" autocomplete="given-name" maxlength="24" placeholder="Par exemple Jason" value="${esc(S.star)}">
+      <p class="l" style="margin:16px 0 6px">Nombre de questions</p>
+      <div class="seg" role="group" aria-label="Nombre de questions">${[5,10,15,20].map(n=>`<button type="button" data-act="len" data-v="${n}" aria-pressed="${S.len===n}">${n}</button>`).join('')}</div>
+      ${S.err?`<p style="color:var(--ko);font-weight:800;margin:0 0 12px">${esc(S.err)}</p>`:''}
+      <button class="btn" type="submit">Créer mon quiz</button>
+    </form>
+    ${has?`<div class="card saved"><div class="row" style="justify-content:space-between"><h3 style="font-size:24px">Le quiz ${esc(de(S.star))} est prêt</h3><span class="chip">${S.quiz.length} questions</span></div>
+      <div class="row"><button class="btn" data-act="hand">Faire jouer un ami</button></div>
+      <div><strong>Classement</strong>${boardHtml()}</div></div>`:''}
+    <details class="code"><summary>J'ai reçu un code de quiz</summary>
+      <label class="l" for="code" style="margin-top:6px">Colle le code ici</label>
+      <textarea class="in" id="code" placeholder="QA1.…"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn small ghost" data-act="import">Charger ce quiz</button></div>
+    </details>
+  </div>
+  <div class="fan">${fanHtml()}</div>
+  </section>`;
+}
+function dots(total,cur,res){
+  return '<div class="dots" aria-hidden="true">'+range(total).map(i=>{const r=res[i];return `<span class="dot ${r===true?'ok':r===false?'ko':i===cur?'cur':''}">${r===true?OK:r===false?KO:''}</span>`}).join('')+'</div>';
+}
+function make(){
+  const d=S.draft[S.m],q=Q[d.i];
+  return `<section class="game">
+  <div class="meta"><b>Réponds sincèrement, ${esc(S.star)} !</b><span class="tag">Question ${S.m+1} sur ${S.draft.length}</span></div>
+  ${dots(S.draft.length,S.m,S.draft.map((x,i)=>i<S.m?true:undefined))}
+  <article class="card q pop">
+    <span class="num">${S.m+1}</span><span class="chip">${q.c}</span>
+    <h2>${esc(txt(q.t,false,S.star))}</h2>
+    <div class="opts">${d.o.map((o,k)=>`<button class="opt${d.a===k?' ok':''}" data-act="mpick" data-k="${k}"><span class="k">${LETTERS[k]}</span><span class="t">${esc(o)}</span></button>`).join('')}</div>
+    ${S.custom?`<form class="custom" id="cusf"><label class="l" for="cus" style="flex-basis:100%;margin:0">Ta vraie réponse (elle remplace la réponse D)</label><input class="in" id="cus" maxlength="40" autocomplete="off"><button class="btn small" type="submit">Valider</button></form>`:''}
+    <div class="actions">
+      <button class="btn small ghost" data-act="mback" ${S.m?'':'disabled style="visibility:hidden"'}>Précédente</button>
+      <div class="row"><button class="link" data-act="custom">Ma réponse n'y est pas</button><button class="link" data-act="swap" ${S.pool.length?'':'disabled'}>Changer de question</button></div>
+    </div>
+  </article>
+  <p class="note">Tes amis verront les réponses dans un ordre mélangé.</p>
+  </section>`;
+}
+function shareCode(){
+  const p={s:S.star,q:S.quiz.map(x=>[x.i,x.a,x.o[3]!==Q[x.i].o[3]?x.o[3]:0])};
+  return 'QA1.'+btoa(unescape(encodeURIComponent(JSON.stringify(p))));
+}
+function hand(){
+  return `<section class="hand">
+  <div class="card pop">
+    <h2>Quiz prêt ! Passe le téléphone.</h2>
+    <p>Pas de triche : ${esc(S.star)} ne souffle pas les réponses.</p>
+    <form id="playf">
+      <label class="l" for="friend">Prénom de l'ami qui joue</label>
+      <input class="in" id="friend" maxlength="24" autocomplete="off" placeholder="Par exemple Inès" value="">
+      <div class="row" style="margin-top:16px"><button class="btn" type="submit">C'est parti</button><button class="btn ghost small" type="button" data-act="home">Accueil</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h3 style="font-size:24px">Classement</h3>${boardHtml()}
+    <details class="code"><summary>Envoyer le quiz sur un autre téléphone</summary>
+      <p class="note" style="margin:0 0 8px">Copie ce code et envoie-le. Ton ami l'ouvre ici avec « J'ai reçu un code de quiz ».</p>
+      <textarea class="in" id="share" readonly>${shareCode()}</textarea>
+      <div class="row" style="margin-top:10px"><button class="btn small ghost" data-act="copy">Copier le code</button><span class="tag" id="copied"></span></div>
+    </details>
+  </div>
+  </section>`;
+}
+function play(){
+  const x=S.quiz[S.step],q=Q[x.i],ord=S.orders[S.step],p=S.picks[S.step];
+  const res=S.quiz.map((y,i)=>i<S.step||(i===S.step&&S.rev)?S.picks[i]===y.a:undefined);
+  const good=p===x.a;
+  return `<section class="game">
+  <div class="meta"><b>${esc(S.friend)} joue</b><span class="tag">Question ${S.step+1} sur ${S.quiz.length} · ${res.filter(r=>r===true).length} bonne${res.filter(r=>r===true).length>1?'s':''} réponse${res.filter(r=>r===true).length>1?'s':''}</span></div>
+  ${dots(S.quiz.length,S.step,res)}
+  <article class="card q${S.rev?'':' pop'}">
+    <span class="num">${S.step+1}</span><span class="chip">${q.c}</span>
+    <h2>${esc(txt(q.t,true,S.star))}</h2>
+    <div class="opts">${ord.map((k,j)=>{let c='';if(S.rev){c=k===x.a?' ok':k===p?' ko':' dim'}return `<button class="opt${c}" data-act="pick" data-k="${k}" ${S.rev?'disabled':''}><span class="k">${S.rev&&k===x.a?OK:S.rev&&k===p?KO:LETTERS[j]}</span><span class="t">${esc(x.o[k])}</span></button>`}).join('')}</div>
+    ${S.rev?`<div class="verdict ${good?'ok':'ko'}" role="status"><span class="ic">${good?OK:KO}</span><div><big>${good?'Bien répondu !':'Mal répondu !'}</big><span>${good?`C'est bien ça pour ${esc(S.star)}.`:`La bonne réponse ${esc(de(S.star))} : ${esc(x.o[x.a])}.`}</span></div></div>
+    <div class="actions"><span></span><button class="btn" data-act="next" id="nextb">${S.step+1<S.quiz.length?'Question suivante':'Voir mon score'}</button></div>`:''}
+  </article>
+  </section>`;
+}
+function end(){
+  const sc=S.picks.filter((p,i)=>p===S.quiz[i].a).length,t=S.quiz.length,pct=sc/t*100;
+  const v=verdicts.find(v=>pct>=v[0]);
+  return `<section class="game">
+  <div class="card score pop"><div class="big">${sc}<small> / ${t}</small></div><div><h2>${v[1]}</h2><p style="margin:8px 0 0">${esc(S.friend)}, ${v[2]}</p></div></div>
+  <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="hand">Un autre ami joue</button><button class="btn ghost" data-act="home">Accueil</button></div>
+  <div class="card" style="margin-top:24px"><h3 style="font-size:24px">Classement du quiz ${esc(de(S.star))}</h3>${boardHtml()}</div>
+  <div class="card" style="margin-top:24px"><h3 style="font-size:24px">Le détail</h3>
+  <ul class="recap">${S.quiz.map((x,i)=>{const ok=S.picks[i]===x.a;return `<li><span class="ic ${ok?'y':'n'}">${ok?OK:KO}</span><div><p><strong>${esc(txt(Q[x.i].t,true,S.star))}</strong></p><p class="a">${ok?'Réponse : '+esc(x.o[x.a]):'Réponse '+esc(de(S.star))+' : '+esc(x.o[x.a])+' · '+esc(S.friend)+' a dit : '+esc(x.o[S.picks[i]])}</p></div></li>`}).join('')}</ul></div>
+  </section>`;
+}
+function render(focus){
+  const tags={home:'',make:'Création du quiz',hand:'Quiz '+de(S.star),play:'Quiz '+de(S.star),end:'Résultats'};
+  tag.textContent=tags[S.scr]||'';
+  app.innerHTML=({home,make,hand,play,end})[S.scr]();
+  if(focus){const el=document.getElementById(focus);if(el)el.focus()}
+}
+function startMake(){
+  const ids=shuffle(range(Q.length));
+  S.draft=ids.slice(0,S.len).map(i=>({i,o:Q[i].o.slice(),a:-1}));
+  S.pool=ids.slice(S.len);S.m=0;S.custom=false;S.scr='make';render();window.scrollTo(0,0);
+}
+function finishMake(){
+  S.quiz=S.draft.map(d=>({i:d.i,o:d.o,a:d.a}));S.board=[];save();S.scr='hand';render('friend');window.scrollTo(0,0);
+}
+function startPlay(name){
+  S.friend=name||'Ami mystère';S.step=0;S.picks=[];S.rev=false;
+  S.orders=S.quiz.map(()=>shuffle([0,1,2,3]));S.scr='play';render();window.scrollTo(0,0);
+}
+function importCode(raw){
+  try{
+    const p=JSON.parse(decodeURIComponent(escape(atob(raw.trim().replace(/^QA1\./,'')))));
+    const quiz=p.q.map(([i,a,c])=>{if(!Q[i]||!(a>=0&&a<4))throw 0;const o=Q[i].o.slice();if(c)o[3]=String(c).slice(0,40);return{i,o,a}});
+    if(!quiz.length)throw 0;
+    S.star=String(p.s||'Mystère').slice(0,24);S.quiz=quiz;S.len=quiz.length;S.board=[];save();S.scr='hand';S.err='';render('friend');
+  }catch(e){S.err='Ce code ne fonctionne pas. Vérifie qu\'il est copié en entier.';render()}
+}
+
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='newf'){const n=document.getElementById('star').value.trim();if(!n){S.err='Écris ton prénom pour commencer.';render('star');return}S.star=n.slice(0,24);S.err='';startMake()}
+  if(e.target.id==='cusf'){const v=document.getElementById('cus').value.trim();if(!v)return;const d=S.draft[S.m];d.o[3]=v.slice(0,40);d.a=3;S.custom=false;S.m+1<S.draft.length?(S.m++,render()):finishMake()}
+  if(e.target.id==='playf'){startPlay(document.getElementById('friend').value.trim().slice(0,24))}
+});
+app.addEventListener('input',e=>{if(e.target.id==='star')S.star=e.target.value});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act,k=+b.dataset.k;
+  if(a==='home'){S.scr='home';S.err='';render()}
+  else if(a==='len'){S.len=+b.dataset.v;render()}
+  else if(a==='hand'){S.scr='hand';render('friend');window.scrollTo(0,0)}
+  else if(a==='mpick'){S.draft[S.m].a=k;S.custom=false;S.m+1<S.draft.length?(S.m++,render()):finishMake()}
+  else if(a==='mback'){S.m--;S.custom=false;render()}
+  else if(a==='custom'){S.custom=!S.custom;render('cus')}
+  else if(a==='swap'){const i=S.pool.shift();S.pool.push(S.draft[S.m].i);S.draft[S.m]={i,o:Q[i].o.slice(),a:-1};S.custom=false;render()}
+  else if(a==='pick'){if(S.rev)return;S.picks[S.step]=k;S.rev=true;render('nextb')}
+  else if(a==='next'){
+    S.rev=false;S.step++;
+    if(S.step>=S.quiz.length){const sc=S.picks.filter((p,i)=>p===S.quiz[i].a).length;S.board.push({f:S.friend,s:sc,t:S.quiz.length,d:Date.now()});S.board.sort((x,y)=>y.s/y.t-x.s/x.t||x.d-y.d);save();S.scr='end'}
+    render();window.scrollTo(0,0);
+  }
+  else if(a==='import'){importCode(document.getElementById('code').value)}
+  else if(a==='copy'){const t=document.getElementById('share'),c=document.getElementById('copied');Promise.resolve().then(()=>navigator.clipboard.writeText(t.value)).then(()=>{c.textContent='Copié !'},()=>{t.select();c.textContent='Sélectionné, copie-le à la main'})}
+});
+
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{if(d&&d.scr)S=Object.assign(S,d);render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
