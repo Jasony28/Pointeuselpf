@@ -1,0 +1,10 @@
+{
+  "appId": "app.quizamis.quimeconnait",
+  "appName": "Qui me connaît ?",
+  "webDir": "www",
+  "backgroundColor": "#ffd43b",
+  "android": {
+    "backgroundColor": "#ffd43b",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}

@@ -1,0 +1,55 @@
+# Compile l'appli Android du quiz « Qui me connaît ? » (dossier quiz-amis, Capacitor).
+# Produit un .apk à installer directement sur un téléphone (signé en mode debug, pas pour le Play Store).
+# Lancement : automatique quand quiz-amis change, ou onglet « Actions » → « Quiz Android » → « Run workflow ».
+# Le fichier est en bas de la page du lancement, rubrique « Artifacts ».
+name: Quiz Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/quiz-amis-android.yml'
+      - 'quiz-amis/**'
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: quiz-amis
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Projet Android
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx --yes @capacitor/assets@3 generate --android \
+            --iconBackgroundColor '#ffd43b' --iconBackgroundColorDark '#ffd43b' \
+            --splashBackgroundColor '#ffd43b' --splashBackgroundColorDark '#1c1330'
+          npx cap sync android
+
+      - name: Compilation
+        working-directory: quiz-amis/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../sortie
+          cp app/build/outputs/apk/debug/app-debug.apk ../sortie/qui-me-connait.apk
+          ls -la ../sortie
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qui-me-connait-apk
+          path: quiz-amis/sortie/
+          retention-days: 30

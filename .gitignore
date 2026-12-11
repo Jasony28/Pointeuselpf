@@ -6,3 +6,6 @@ android/
 # Clés de signature : JAMAIS dans le dépôt (il est public)
 *.jks
 *.keystore
+quiz-amis/node_modules/
+quiz-amis/android/
+quiz-amis/sortie/
