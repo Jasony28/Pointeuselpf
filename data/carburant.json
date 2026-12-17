@@ -1,6 +1,6 @@
 {
 "source": "Bulletin pétrolier hebdomadaire (Commission européenne) — Belgique, prix à la pompe TVA comprise",
-"maj": "2026-12-11",
+"maj": "2026-12-17",
 "semaines": {
 "2024-01-01": {
 "diesel": 1.717,
@@ -617,6 +617,10 @@
 "2026-12-07": {
 "diesel": 2.121,
 "essence": 1.699
+},
+"2026-12-14": {
+"diesel": 2.041,
+"essence": 1.703
 }
 }
 }
