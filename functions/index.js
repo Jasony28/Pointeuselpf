@@ -174,10 +174,11 @@ exports.adminSetPassword = onCall(async (request) => {
         uid, target: targetSnap?.exists ? targetSnap.data() : null, password,
     });
     if (refusal) throw new HttpsError(refusal.code, refusal.message);
-    await getAuth().updateUser(uid, { password });
+    const account = await getAuth().updateUser(uid, { password });
     if (uid !== callerUid) await getAuth().revokeRefreshTokens(uid);
     logger.info('Mot de passe changé par un admin', { par: callerUid, parNom: callerSnap.get('displayName') || '', pour: uid, pourNom: targetSnap.get('displayName') || '' });
-    return { ok: true };
+    // Adresse de connexion réelle (Firebase Auth) : elle peut différer de celle affichée dans la fiche Équipe
+    return { ok: true, email: account.email || '' };
 });
 
 // 4e. Photos avant / après des pointages : supprimées après 6 mois (une fois par mois, dossiers photos/AAAA-MM/).

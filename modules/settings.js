@@ -274,7 +274,7 @@ function setupEventListeners() {
 
         } catch (error) {
             console.error("Erreur de mise à jour e-mail:", error.code);
-            if (error.code === 'auth/wrong-password') {
+            if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
                 showInfoModal("Erreur", "Le mot de passe actuel est incorrect.");
             } else if (error.code === 'auth/email-already-in-use') {
                 showInfoModal("Erreur", "Ce nouvel e-mail est déjà utilisé par un autre compte.");

@@ -1,5 +1,13 @@
 export const updatesLog = [
     {
+        version: 'v4.18.2',
+        date: '19 décembre 2026',
+        changes: [
+            "**Connexion** : le message d'erreur donne la vraie raison (trop de tentatives, pas de réseau, compte désactivé…) au lieu d'afficher « mot de passe incorrect » à chaque fois.",
+            "**Admin - Équipe** : après un changement de mot de passe, l'adresse exacte avec laquelle l'employé doit se connecter est affichée (après mise à jour de la fonction sur Firebase).",
+        ]
+    },
+    {
         version: 'v4.18.1',
         date: '8 décembre 2026',
         changes: [
