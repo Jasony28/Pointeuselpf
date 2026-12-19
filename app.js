@@ -1,7 +1,7 @@
 import { updatesLog } from './modules/updates-data.js';
 import { installNativeFileSaving } from './modules/native-files.js';
 
-const APP_VERSION = 'v4.18.1';
+const APP_VERSION = 'v4.18.2';
 
 // Appli Android / iPhone : PDF et CSV proposés dans le menu « Partager » du téléphone
 installNativeFileSaving();
@@ -835,10 +835,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = document.getElementById('login-email').value;
+        const email = document.getElementById('login-email').value.trim();
         const password = document.getElementById('login-password').value;
         try { await signInWithEmailAndPassword(auth, email, password); }
-        catch (error) { showInfoModal("Erreur", "Email ou mot de passe incorrect."); }
+        catch (error) {
+            // Avant, toute erreur affichait « mot de passe incorrect » : un blocage après plusieurs essais
+            // ou un souci réseau ressemblait à un mauvais mot de passe, même avec le bon.
+            console.error("Connexion refusée :", error);
+            const code = String(error?.code || '').replace(/^auth\//, '');
+            const messages = {
+                'too-many-requests': "Trop de tentatives : Firebase bloque temporairement ce compte. Attendez quelques minutes, ou utilisez « Mot de passe oublié » pour en définir un nouveau (ça le débloque aussi).",
+                'network-request-failed': "Pas de connexion à Internet : vérifiez le réseau puis réessayez.",
+                'user-disabled': "Ce compte a été désactivé. Contactez un administrateur.",
+                'invalid-email': "L'adresse e-mail n'est pas valide.",
+            };
+            showInfoModal("Erreur", messages[code] || `Email ou mot de passe incorrect.${code ? ` (code : ${code})` : ''}\n\nSi le mot de passe vient d'être changé, tapez-le à la main : le téléphone remplit parfois l'ancien automatiquement.`);
+        }
     });
 
     resetForm.addEventListener('submit', async (e) => {

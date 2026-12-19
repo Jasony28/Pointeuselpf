@@ -109,6 +109,7 @@ export async function render() {
                     <div id="passwordDone" class="pw-done" hidden>
                         <p>Mot de passe changé. Donnez-le à <b id="passwordDoneName"></b> :</p>
                         <div class="pw-row"><code id="passwordDoneValue" class="pw-value"></code><button type="button" id="copyPasswordBtn" class="btn btn-secondary">Copier</button></div>
+                        <p id="passwordDoneLogin" class="field-hint" hidden></p>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -803,7 +804,13 @@ function openPasswordModal(user) {
                 import("https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js"),
                 import("https://www.gstatic.com/firebasejs/10.5.0/firebase-functions.js"),
             ]);
-            await httpsCallable(getFunctions(getApp(), 'us-central1'), 'adminSetPassword')({ uid: user.id, password });
+            const result = await httpsCallable(getFunctions(getApp(), 'us-central1'), 'adminSetPassword')({ uid: user.id, password });
+            // Adresse avec laquelle se connecter : celle du compte Firebase, pas forcément celle de la fiche
+            const login = result?.data?.email || '';
+            const loginNote = document.getElementById('passwordDoneLogin');
+            const differs = login && user.email && login.toLowerCase() !== String(user.email).trim().toLowerCase();
+            loginNote.textContent = login ? `Adresse de connexion : ${login}${differs ? ` (attention : différente de celle de la fiche, ${user.email})` : ''}` : '';
+            loginNote.hidden = !login;
             document.getElementById('passwordFormFields').hidden = true;
             document.getElementById('passwordDoneName').textContent = user.displayName || 'cet employé';
             document.getElementById('passwordDoneValue').textContent = password;
