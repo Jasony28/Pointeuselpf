@@ -4267,3 +4267,14 @@ button.retro-bar:focus-visible { outline: 2px solid var(--color-primary); outlin
 .retro-banner-cta span { font-size: .65rem; }
 @media (max-width: 420px) { .retro-banner-cta { padding: .5rem .7rem; } .retro-banner-cta { font-size: 0; gap: 0; } .retro-banner-cta span { font-size: .8rem; } }
 @media (prefers-reduced-motion: reduce) { .retro-banner-glow, .retro-banner-icon { animation: none; } }
+
+/* Bouton « Afficher / Masquer » des champs mot de passe (connexion, inscription) */
+.pw-toggle-wrap { position: relative; }
+.pw-toggle-wrap .input { padding-right: 5.5rem; }
+.pw-toggle-btn {
+    position: absolute; top: 50%; right: 0.375rem; transform: translateY(-50%);
+    padding: 0.375rem 0.625rem; border: 0; border-radius: 0.5rem; background: transparent;
+    color: var(--color-primary); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+}
+.pw-toggle-btn:hover { background: var(--color-primary-ring); }
+.pw-toggle-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
