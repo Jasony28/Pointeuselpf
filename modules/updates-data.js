@@ -1,5 +1,12 @@
 export const updatesLog = [
     {
+        version: 'v4.19.0',
+        date: '22 décembre 2026',
+        changes: [
+            "**Nouveau thème « Super RGB »** (Paramètres → Thème → Ambiances) : du RGB partout. Bandeau LED autour de l'écran, cartes, boutons, menu, titres, chrono et champs qui changent de couleur en continu, jusqu'à l'animation de démarrage. Les couleurs restent fixes si le téléphone demande moins d'animations.",
+        ]
+    },
+    {
         version: 'v4.18.3',
         date: '20 décembre 2026',
         changes: [
