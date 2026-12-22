@@ -2330,6 +2330,197 @@ html[data-skin="motocross"] #live-tracker-container::before {
     pointer-events: none;
 }
 
+/* ---- Super RGB : une seule teinte (--rgb-h) tourne sur <html>, tout le reste en découle ----
+   Elle avance 5 fois par seconde (startRgbCycle dans app.js) : l'œil voit un fondu. Ne pas la remplacer par une
+   animation CSS : le navigateur recalculerait toute la page à chaque image (téléphones lents saturés).
+   Les grands aplats (halo de fond, bandeau LED) tournent, eux, par transform, sans être redessinés. */
+@keyframes rgb-turn { to { transform: rotate(360deg); } }
+html[data-skin="rgb"] {
+    --rgb-h: 320;
+    --rgb-1: oklch(0.8 0.19 var(--rgb-h));
+    --rgb-2: oklch(0.8 0.19 calc(var(--rgb-h) + 60));
+    --rgb-3: oklch(0.8 0.19 calc(var(--rgb-h) + 120));
+    --rgb-4: oklch(0.8 0.19 calc(var(--rgb-h) + 180));
+    --rgb-5: oklch(0.8 0.19 calc(var(--rgb-h) + 240));
+    --rgb-6: oklch(0.8 0.19 calc(var(--rgb-h) + 300));
+    --rgb-stops: var(--rgb-1), var(--rgb-2), var(--rgb-3), var(--rgb-4), var(--rgb-5), var(--rgb-6), var(--rgb-1);
+    --rgb-line: linear-gradient(90deg, var(--rgb-stops));
+    --rgb-ring: conic-gradient(from 45deg, var(--rgb-stops));
+    --rgb-glow: 0 0 18px -2px oklch(0.75 0.2 var(--rgb-h) / 0.65);
+    accent-color: var(--color-primary);
+}
+/* Pas de fondu : chaque pas de teinte relancerait toutes les transitions de la page. Seuls le menu, les pages et les messages glissent encore. */
+html[data-skin="rgb"] :is(body, body *):not(.sidebar, .sidebar-backdrop, .toast, #page-content, #pt-splash),
+html[data-skin="rgb"] body *::before,
+html[data-skin="rgb"] body *::after { transition: none !important; }
+html[data-skin="rgb"] * { scrollbar-color: var(--color-primary) transparent; }
+html[data-skin="rgb"] ::-webkit-scrollbar-thumb { background-color: var(--color-primary); }
+html[data-skin="rgb"] ::selection { background: var(--color-primary); color: var(--color-on-primary); }
+
+/* Fond : grand halo arc-en-ciel qui tourne lentement, sous une grille de LED */
+html[data-skin="rgb"] { background: #07070d; }
+html[data-skin="rgb"] body { background: transparent; }
+html[data-skin="rgb"]::before,
+html[data-skin="rgb"] body::before {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+}
+html[data-skin="rgb"]::before {
+    top: calc(50vh - 75vmax);
+    left: calc(50vw - 75vmax);
+    width: 150vmax;
+    height: 150vmax;
+    background: conic-gradient(#ff2d55, #ffb300, #3dff6e, #00e5ff, #5b5bff, #ff3df2, #ff2d55);
+    opacity: 0.24;
+    animation: rgb-turn 40s linear infinite;
+}
+html[data-skin="rgb"] body::before {
+    inset: 0;
+    background:
+        radial-gradient(circle, transparent 0 1.5px, rgba(7, 7, 13, 0.72) 2.5px) 0 0 / 18px 18px,
+        radial-gradient(120% 90% at 50% 50%, rgba(7, 7, 13, 0.55), transparent);
+}
+
+/* Bandeau LED autour de l'écran (posé par app.js dans #theme-decor) */
+.decor-rgb-frame {
+    inset: 0;
+    padding: 3px;
+    overflow: hidden;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.decor-rgb-frame i {
+    position: absolute;
+    top: calc(50% - 75vmax);
+    left: calc(50% - 75vmax);
+    width: 150vmax;
+    height: 150vmax;
+    background: conic-gradient(#ff2d55, #ffb300, #3dff6e, #00e5ff, #5b5bff, #ff3df2, #ff2d55);
+    animation: rgb-turn 6s linear infinite;
+}
+
+/* Cartes, fenêtres et messages : contour arc-en-ciel + lueur.
+   Les cartes d'alerte (bordure --color-warning / --color-danger) gardent leur couleur, qui a un sens. */
+html[data-skin="rgb"] #page-content [style*="background-color: var(--color-surface)"]:not(button):not(input):not(select):not(textarea):not([style*="--color-warning"]):not([style*="--color-danger"]),
+html[data-skin="rgb"] #page-content .card,
+html[data-skin="rgb"] #page-content .settings-card,
+html[data-skin="rgb"] .site-card:not(.is-hideable),
+html[data-skin="rgb"] .route-step:not(.is-late) .route-card,
+html[data-skin="rgb"] .status-card,
+html[data-skin="rgb"] .toast {
+    border: 2px solid transparent !important;
+    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, var(--rgb-ring) border-box !important;
+    box-shadow: var(--rgb-glow);
+}
+html[data-skin="rgb"] .modal-panel,
+html[data-skin="rgb"] body .fixed.inset-0.bg-black > div,
+html[data-skin="rgb"] body .fixed.inset-0.bg-black > form {
+    border: 2px solid transparent;
+    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, var(--rgb-ring) border-box !important;
+    box-shadow: 0 0 40px -4px oklch(0.75 0.2 var(--rgb-h) / 0.6);
+}
+
+/* Boutons principaux : dégradé qui défile, texte sombre */
+html[data-skin="rgb"] .btn-primary,
+html[data-skin="rgb"] .tracker-btn-start,
+html[data-skin="rgb"] #page-content button[style*="background-color: var(--color-primary)"] {
+    background-image: linear-gradient(90deg, var(--rgb-1), var(--rgb-2), var(--rgb-3)) !important;
+    color: var(--color-on-primary) !important;
+    box-shadow: var(--rgb-glow);
+}
+html[data-skin="rgb"] .btn-secondary,
+html[data-skin="rgb"] #page-content .nav-arrow { border-color: var(--color-border-strong) !important; box-shadow: 0 0 10px -3px var(--rgb-5); }
+html[data-skin="rgb"] .btn-danger,
+html[data-skin="rgb"] .tracker-btn-stop { box-shadow: 0 0 16px -2px var(--color-danger); }
+html[data-skin="rgb"] .tracker-btn-pause { box-shadow: 0 0 16px -2px var(--color-warning); }
+html[data-skin="rgb"] .tracker-btn-resume { box-shadow: 0 0 16px -2px var(--color-success); }
+
+/* Tout ce qui est blanc sur la couleur principale passe en sombre : les teintes RGB sont claires */
+html[data-skin="rgb"] #page-content button[style*="background-color: var(--color-primary)"] *,
+html[data-skin="rgb"] #page-content .text-white[style*="background-color: var(--color-primary)"],
+html[data-skin="rgb"] .site-badge.is-today,
+html[data-skin="rgb"] .schedule-today-badge,
+html[data-skin="rgb"] .ios-step-num,
+html[data-skin="rgb"] .route-num,
+html[data-skin="rgb"] #page-content .route-day.is-selected,
+html[data-skin="rgb"] #page-content .route-day.is-selected *,
+html[data-skin="rgb"] #page-content .quick-periods button.is-active,
+html[data-skin="rgb"] .missing-add-btn:hover,
+html[data-skin="rgb"] .wp-rate.is-active,
+html[data-skin="rgb"] .wp-need.is-active,
+html[data-skin="rgb"] .chat-icon-btn.is-primary,
+html[data-skin="rgb"] .chat-badge,
+html[data-skin="rgb"] .chat-row.is-mine .chat-bubble,
+html[data-skin="rgb"] .chat-row.is-mine .chat-bubble *,
+html[data-skin="rgb"] .chat-send,
+html[data-skin="rgb"] .chat-person.is-selected .chat-check,
+html[data-skin="rgb"] .retro-race-play { color: var(--color-on-primary) !important; }
+
+/* Titres et chrono : l'arc-en-ciel défile dans les lettres (à l'écran seulement, pas à l'impression) */
+@media screen {
+    html[data-skin="rgb"] #page-content h1,
+    html[data-skin="rgb"] #page-content h2,
+    html[data-skin="rgb"] .breadcrumb-page,
+    html[data-skin="rgb"] .brand-name,
+    html[data-skin="rgb"] .auth-title,
+    html[data-skin="rgb"] .auth-pitch h2,
+    html[data-skin="rgb"] .modal-title,
+    html[data-skin="rgb"] .tracker:not(.is-paused) .tracker-timer {
+        background: var(--rgb-line) 0 0 / 340px 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent !important;
+    }
+}
+html[data-skin="rgb"] #page-content h3 { color: var(--rgb-2) !important; }
+html[data-skin="rgb"] #page-content .settings-section-title::before { content: '◆ '; color: var(--rgb-5); }
+html[data-skin="rgb"] #page-content th,
+html[data-skin="rgb"] #page-content .theme-group-label,
+html[data-skin="rgb"] .field-label,
+html[data-skin="rgb"] #page-content label { color: var(--rgb-4); }
+
+/* Barre du haut et barre d'onglets : liseré LED */
+html[data-skin="rgb"] .topbar { border-bottom: 2px solid; border-image: var(--rgb-line) 1; }
+html[data-skin="rgb"] .bottom-nav { border-top: 2px solid; border-image: var(--rgb-line) 1; }
+html[data-skin="rgb"] .sidebar { border-right: 2px solid; border-image: linear-gradient(180deg, var(--rgb-stops)) 1; }
+html[data-skin="rgb"] .sidebar-footer { border-top-color: var(--color-border); }
+html[data-skin="rgb"] .workspace-switch button[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--rgb-1), var(--rgb-glow); }
+
+/* Menus : chaque ligne a sa propre teinte, l'ensemble forme une vague */
+html[data-skin="rgb"] :is(.nav-list > li, .bottom-nav-item) { --rgb-item: var(--rgb-1); }
+html[data-skin="rgb"] :is(.nav-list > li, .bottom-nav-item):nth-child(6n+2) { --rgb-item: var(--rgb-2); }
+html[data-skin="rgb"] :is(.nav-list > li, .bottom-nav-item):nth-child(6n+3) { --rgb-item: var(--rgb-3); }
+html[data-skin="rgb"] :is(.nav-list > li, .bottom-nav-item):nth-child(6n+4) { --rgb-item: var(--rgb-4); }
+html[data-skin="rgb"] :is(.nav-list > li, .bottom-nav-item):nth-child(6n+5) { --rgb-item: var(--rgb-5); }
+html[data-skin="rgb"] :is(.nav-list > li, .bottom-nav-item):nth-child(6n+6) { --rgb-item: var(--rgb-6); }
+html[data-skin="rgb"] .nav-link svg,
+html[data-skin="rgb"] .nav-link.nav-active svg { color: var(--rgb-item); opacity: 1; }
+html[data-skin="rgb"] .nav-link.nav-active { box-shadow: inset 0 0 0 1px var(--rgb-item), 0 0 14px -4px var(--rgb-item); }
+html[data-skin="rgb"] .nav-link.nav-active::before { background: var(--rgb-item); box-shadow: 0 0 10px var(--rgb-item); }
+html[data-skin="rgb"] .bottom-nav-item svg { color: var(--rgb-item); }
+html[data-skin="rgb"] .bottom-nav-item.is-active { color: var(--color-text-base); }
+html[data-skin="rgb"] .bottom-nav-item.is-active svg { background: color-mix(in srgb, var(--rgb-item) 22%, transparent); box-shadow: 0 0 14px -2px var(--rgb-item); }
+
+/* Logo, avatar, roue de chargement, jauges, champs */
+html[data-skin="rgb"] .brand-mark,
+html[data-skin="rgb"] .avatar { background: var(--rgb-ring); color: var(--color-on-primary); box-shadow: var(--rgb-glow); }
+html[data-skin="rgb"] .spinner { border-color: var(--rgb-1) var(--rgb-3) var(--rgb-5) transparent; }
+html[data-skin="rgb"] :is(.hours-card-bar, .km-progress-bar) span,
+html[data-skin="rgb"] :is(.wp-bar, .fc-progress, .retro-hbar, .retro-rank-bar, .retro-table-name) i,
+html[data-skin="rgb"] #page-content div[style*="width:"][style*="background-color: var(--color-primary)"] { background-image: var(--rgb-line); }
+html[data-skin="rgb"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) { border-color: var(--color-border-strong) !important; caret-color: var(--color-primary); }
+html[data-skin="rgb"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus { border-color: var(--color-primary) !important; box-shadow: 0 0 0 1px var(--color-primary), var(--rgb-glow) !important; }
+html[data-skin="rgb"] #page-content .theme-option.is-selected { box-shadow: 0 0 0 2px var(--rgb-1), 0 0 18px var(--rgb-3); }
+
+/* Jours du planning, écran de connexion, carte « Rétrospective » */
+html[data-skin="rgb"] .schedule-day { border-color: var(--color-border-strong); }
+html[data-skin="rgb"] .auth-screen { background: transparent; }
+html[data-skin="rgb"] #page-content .retro-banner,
+html[data-skin="rgb"] #page-content .retro-banner * { color: var(--color-on-primary) !important; }
+
 /* Personnages animés : au-dessus des pages, du menu et de la barre du haut, sous les fenêtres et les messages */
 .theme-decor { position: fixed; inset: 0; z-index: 45; overflow: hidden; pointer-events: none; }
 .theme-decor > img,

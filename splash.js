@@ -14,8 +14,9 @@
   } catch (e) { /* stockage indisponible : on joue l'animation quand même */ }
 
   // Thème « Chat » choisi dans les Paramètres : le chat s'invite au démarrage
-  let catTheme = false;
-  try { catTheme = localStorage.getItem('appTheme') === 'chat'; } catch (e) { /* stockage indisponible */ }
+  // Thème « Super RGB » : les couleurs de l'animation font un tour complet
+  let catTheme = false, rgbTheme = false;
+  try { catTheme = localStorage.getItem('appTheme') === 'chat'; rgbTheme = localStorage.getItem('appTheme') === 'rgb'; } catch (e) { /* stockage indisponible */ }
 
   const css = `
   #pt-splash{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
@@ -84,7 +85,9 @@
   @keyframes ptBar{to{width:100%}}
   #pt-splash .pt-skip{margin-top:12px;font-size:13px;color:#8796bb;animation:ptBlink 1.8s ease-in-out infinite}
   @keyframes ptBlink{0%,100%{opacity:.45}50%{opacity:1}}
-  @media (prefers-reduced-motion: reduce){#pt-splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+  #pt-splash.pt-rgb{background:radial-gradient(120% 90% at 50% 35%,#4a1e4a 0%,#1a0d24 55%,#07070d 100%);animation:ptHue 10s linear infinite}
+  @keyframes ptHue{from{filter:hue-rotate(0) saturate(1.8)}to{filter:hue-rotate(360deg) saturate(1.8)}}
+  @media (prefers-reduced-motion: reduce){#pt-splash.pt-rgb{animation:none}#pt-splash *{animation-duration:.01s!important;animation-delay:0s!important}}
   `;
 
   const style = document.createElement('style');
@@ -104,6 +107,7 @@
 
   const el = document.createElement('div');
   el.id = 'pt-splash';
+  if (rgbTheme) el.className = 'pt-rgb';
   el.setAttribute('role', 'button');
   el.setAttribute('aria-label', "Touchez pour passer l'animation");
   el.innerHTML = `

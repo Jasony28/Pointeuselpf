@@ -1,7 +1,7 @@
 import { updatesLog } from './modules/updates-data.js';
 import { installNativeFileSaving } from './modules/native-files.js';
 
-const APP_VERSION = 'v4.18.3';
+const APP_VERSION = 'v4.19.0';
 
 // Appli Android / iPhone : PDF et CSV proposés dans le menu « Partager » du téléphone
 installNativeFileSaving();
@@ -285,6 +285,37 @@ export const themes = {
             '--font-display': "'Russo One', sans-serif",
             '--radius-scale': '0.7',
         }
+    },
+    // Thème « Super RGB » : tout change de couleur en continu. La teinte --rgb-h (styles/app.css) tourne de 0 à 360°,
+    // les couleurs ci-dessous en découlent. oklch : même luminosité quelle que soit la teinte, donc toujours lisible.
+    rgb: {
+        name: 'Super RGB',
+        tagline: 'Du RGB partout, mais partout',
+        preview: '#ff3df2',
+        group: 'ambiance',
+        skin: 'rgb',
+        decor: 'rgb',
+        dark: true,
+        fonts: ['Orbitron:wght@600;700;800'],
+        previewBackground: 'conic-gradient(from 20deg at 60% 50%, #ff2d55, #ffb300, #3dff6e, #00e5ff, #5b5bff, #ff3df2, #ff2d55)',
+        colors: {
+            '--color-primary': 'oklch(0.8 0.19 var(--rgb-h, 320))',
+            '--color-primary-hover': 'oklch(0.87 0.15 var(--rgb-h, 320))',
+            '--color-on-primary': '#07070d',
+            '--color-background': '#07070d',
+            '--color-surface': '#0e0e18',
+            '--color-text-base': '#f5f5ff',
+            '--color-text-muted': '#adb0cc',
+            '--color-border': 'oklch(0.72 0.19 calc(var(--rgb-h, 320) + 120) / 0.45)',
+            '--color-border-strong': 'oklch(0.76 0.19 calc(var(--rgb-h, 320) + 200) / 0.7)',
+            '--chart-border': '#2c2c44',
+            '--sidebar-bg': '#08080f',
+            '--sidebar-bg-2': '#1c1c30',
+            '--sidebar-text-muted': '#8f93b5',
+            '--sidebar-active-bg': 'oklch(0.8 0.19 var(--rgb-h, 320) / 0.16)',
+            '--font-display': "'Orbitron', 'Inter', sans-serif",
+            '--radius-scale': '1.1',
+        }
     }
 };
 
@@ -323,6 +354,8 @@ const decors = {
         <img class="decor-mx-ride" src="${asset('./themes/motocross/moto.svg')}" alt="">
         <img class="decor-mx-ride decor-mx-rival" src="${asset('./themes/motocross/moto.svg')}" alt="">
         <div class="decor-mx-board"><span class="decor-mx-board-text">${pitBoardMessage()}</span></div>`,
+    // Bandeau LED tout autour de l'écran : l'arc-en-ciel tourne derrière un cadre découpé
+    rgb: () => '<div class="decor-rgb-frame"><i></i></div>',
 };
 
 // Panneau de stand : un nouveau message à chaque apparition
@@ -379,6 +412,25 @@ systemDark.addEventListener('change', () => {
     if (getAppMode() === 'auto') applyTheme(localStorage.getItem('appTheme') || 'neutre');
 });
 
+// Thème Super RGB : la teinte --rgb-h fait un tour complet en 12 s, par pas de 6° (tout styles/app.css en découle).
+// À l'arrêt quand l'appli n'est pas à l'écran, ou si le téléphone demande moins d'animations.
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let rgbTimer = null;
+let rgbHue = 320;
+function startRgbCycle(active) {
+    clearInterval(rgbTimer);
+    rgbTimer = null;
+    if (!active) {
+        document.documentElement.style.removeProperty('--rgb-h');
+        return;
+    }
+    rgbTimer = setInterval(() => {
+        if (document.hidden || reducedMotion.matches) return;
+        rgbHue = (rgbHue + 6) % 360;
+        document.documentElement.style.setProperty('--rgb-h', rgbHue);
+    }, 200);
+}
+
 // Thèmes retirés : ceux qui les avaient choisis passent sur le plus proche
 const removedThemes = { chat_clair: 'chat', chat_sombre: 'chat' };
 
@@ -406,6 +458,7 @@ export function applyTheme(themeName) {
     if (theme.skin) root.dataset.skin = theme.skin;
     else delete root.dataset.skin;
     applyDecor(theme.decor);
+    startRgbCycle(theme.skin === 'rgb');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors['--color-background'] || '#0f172a');
 
     applyChartDefaults();
@@ -419,7 +472,8 @@ export function applyChartDefaults() {
     window.Chart.defaults.font.family = styles.getPropertyValue('--font-sans').trim() || 'Inter, ui-sans-serif, system-ui, sans-serif';
     window.Chart.defaults.font.size = 12;
     window.Chart.defaults.color = styles.getPropertyValue('--color-text-muted').trim();
-    window.Chart.defaults.borderColor = styles.getPropertyValue('--color-border').trim();
+    // (--chart-border : couleur fixe pour les thèmes dont la bordure est animée, illisible par un canvas)
+    window.Chart.defaults.borderColor = (styles.getPropertyValue('--chart-border') || styles.getPropertyValue('--color-border')).trim();
 }
 
 applyTheme(localStorage.getItem('appTheme') || 'neutre');
