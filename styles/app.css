@@ -2330,10 +2330,15 @@ html[data-skin="motocross"] #live-tracker-container::before {
     pointer-events: none;
 }
 
-/* ---- Super RGB : une seule teinte (--rgb-h) tourne sur <html>, tout le reste en découle ----
-   Elle avance 5 fois par seconde (startRgbCycle dans app.js) : l'œil voit un fondu. Ne pas la remplacer par une
-   animation CSS : le navigateur recalculerait toute la page à chaque image (téléphones lents saturés).
-   Les grands aplats (halo de fond, bandeau LED) tournent, eux, par transform, sans être redessinés. */
+/* ---- Super RGB ----
+   Couleurs unies : elles découlent de --rgb-h, qui dérive lentement (startRgbCycle dans app.js). Ne pas l'animer
+   vite : toute la page serait recalculée à chaque image.
+   Dégradés : ils glissent en continu, chacun sur son seul élément : rgb-slide (bandes et textes) et rgb-spin
+   (contours, angle --rgb-a non hérité). Le halo de fond et le bandeau LED tournent par transform. */
+@property --rgb-a { syntax: '<angle>'; inherits: false; initial-value: 45deg; }
+@keyframes rgb-spin { to { --rgb-a: 405deg; } }
+@keyframes rgb-slide { to { background-position: 340px 0; } }
+@keyframes rgb-slide-y { to { background-position: 0 340px; } }
 @keyframes rgb-turn { to { transform: rotate(360deg); } }
 html[data-skin="rgb"] {
     --rgb-h: 320;
@@ -2343,9 +2348,8 @@ html[data-skin="rgb"] {
     --rgb-4: oklch(0.8 0.19 calc(var(--rgb-h) + 180));
     --rgb-5: oklch(0.8 0.19 calc(var(--rgb-h) + 240));
     --rgb-6: oklch(0.8 0.19 calc(var(--rgb-h) + 300));
-    --rgb-stops: var(--rgb-1), var(--rgb-2), var(--rgb-3), var(--rgb-4), var(--rgb-5), var(--rgb-6), var(--rgb-1);
+    --rgb-stops: oklch(0.8 0.19 320), oklch(0.8 0.19 20), oklch(0.8 0.19 80), oklch(0.8 0.19 140), oklch(0.8 0.19 200), oklch(0.8 0.19 260), oklch(0.8 0.19 320);
     --rgb-line: linear-gradient(90deg, var(--rgb-stops));
-    --rgb-ring: conic-gradient(from 45deg, var(--rgb-stops));
     --rgb-glow: 0 0 18px -2px oklch(0.75 0.2 var(--rgb-h) / 0.65);
     accent-color: var(--color-primary);
 }
@@ -2412,14 +2416,15 @@ html[data-skin="rgb"] .route-step:not(.is-late) .route-card,
 html[data-skin="rgb"] .status-card,
 html[data-skin="rgb"] .toast {
     border: 2px solid transparent !important;
-    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, var(--rgb-ring) border-box !important;
+    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, conic-gradient(from var(--rgb-a, 45deg), var(--rgb-stops)) border-box !important;
     box-shadow: var(--rgb-glow);
+    animation: rgb-spin 6s linear infinite;
 }
 html[data-skin="rgb"] .modal-panel,
 html[data-skin="rgb"] body .fixed.inset-0.bg-black > div,
 html[data-skin="rgb"] body .fixed.inset-0.bg-black > form {
     border: 2px solid transparent;
-    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, var(--rgb-ring) border-box !important;
+    background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box, conic-gradient(from var(--rgb-a, 45deg), var(--rgb-stops)) border-box !important;
     box-shadow: 0 0 40px -4px oklch(0.75 0.2 var(--rgb-h) / 0.6);
 }
 
@@ -2427,7 +2432,9 @@ html[data-skin="rgb"] body .fixed.inset-0.bg-black > form {
 html[data-skin="rgb"] .btn-primary,
 html[data-skin="rgb"] .tracker-btn-start,
 html[data-skin="rgb"] #page-content button[style*="background-color: var(--color-primary)"] {
-    background-image: linear-gradient(90deg, var(--rgb-1), var(--rgb-2), var(--rgb-3)) !important;
+    background-image: var(--rgb-line) !important;
+    background-size: 340px 100%;
+    animation: rgb-slide 6s linear infinite;
     color: var(--color-on-primary) !important;
     box-shadow: var(--rgb-glow);
 }
@@ -2473,6 +2480,7 @@ html[data-skin="rgb"] .retro-race-play { color: var(--color-on-primary) !importa
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent !important;
+        animation: rgb-slide 6s linear infinite;
     }
 }
 html[data-skin="rgb"] #page-content h3 { color: var(--rgb-2) !important; }
@@ -2483,9 +2491,26 @@ html[data-skin="rgb"] .field-label,
 html[data-skin="rgb"] #page-content label { color: var(--rgb-4); }
 
 /* Barre du haut et barre d'onglets : liseré LED */
-html[data-skin="rgb"] .topbar { border-bottom: 2px solid; border-image: var(--rgb-line) 1; }
-html[data-skin="rgb"] .bottom-nav { border-top: 2px solid; border-image: var(--rgb-line) 1; }
-html[data-skin="rgb"] .sidebar { border-right: 2px solid; border-image: linear-gradient(180deg, var(--rgb-stops)) 1; }
+html[data-skin="rgb"] .topbar { border-bottom-color: transparent; }
+html[data-skin="rgb"] .bottom-nav { border-top-color: transparent; }
+html[data-skin="rgb"] .sidebar { border-right-color: transparent; }
+html[data-skin="rgb"] :is(.topbar, .bottom-nav, .sidebar)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    pointer-events: none;
+    background: var(--rgb-line) 0 0 / 340px 100%;
+    animation: rgb-slide 6s linear infinite;
+}
+html[data-skin="rgb"] .topbar::after { left: 0; bottom: -2px; height: 2px; }
+html[data-skin="rgb"] .bottom-nav::after { left: 0; top: -2px; height: 2px; }
+html[data-skin="rgb"] .sidebar::after {
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--rgb-stops)) 0 0 / 100% 340px;
+    animation-name: rgb-slide-y;
+}
 html[data-skin="rgb"] .sidebar-footer { border-top-color: var(--color-border); }
 html[data-skin="rgb"] .workspace-switch button[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--rgb-1), var(--rgb-glow); }
 
@@ -2506,7 +2531,7 @@ html[data-skin="rgb"] .bottom-nav-item.is-active svg { background: color-mix(in 
 
 /* Logo, avatar, roue de chargement, jauges, champs */
 html[data-skin="rgb"] .brand-mark,
-html[data-skin="rgb"] .avatar { background: var(--rgb-ring); color: var(--color-on-primary); box-shadow: var(--rgb-glow); }
+html[data-skin="rgb"] .avatar { background: conic-gradient(from var(--rgb-a, 45deg), var(--rgb-stops)); color: var(--color-on-primary); box-shadow: var(--rgb-glow); }
 html[data-skin="rgb"] .spinner { border-color: var(--rgb-1) var(--rgb-3) var(--rgb-5) transparent; }
 html[data-skin="rgb"] :is(.hours-card-bar, .km-progress-bar) span,
 html[data-skin="rgb"] :is(.wp-bar, .fc-progress, .retro-hbar, .retro-rank-bar, .retro-table-name) i,
@@ -2514,6 +2539,12 @@ html[data-skin="rgb"] #page-content div[style*="width:"][style*="background-colo
 html[data-skin="rgb"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) { border-color: var(--color-border-strong) !important; caret-color: var(--color-primary); }
 html[data-skin="rgb"] :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus { border-color: var(--color-primary) !important; box-shadow: 0 0 0 1px var(--color-primary), var(--rgb-glow) !important; }
 html[data-skin="rgb"] #page-content .theme-option.is-selected { box-shadow: 0 0 0 2px var(--rgb-1), 0 0 18px var(--rgb-3); }
+
+/* Moins de mouvement demandé par le téléphone : l'arc-en-ciel reste, mais ne bouge plus */
+@media (prefers-reduced-motion: reduce) {
+    html[data-skin="rgb"] body *,
+    html[data-skin="rgb"] body *::after { animation: none !important; }
+}
 
 /* Jours du planning, écran de connexion, carte « Rétrospective » */
 html[data-skin="rgb"] .schedule-day { border-color: var(--color-border-strong); }
