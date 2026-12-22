@@ -1,5 +1,12 @@
 export const updatesLog = [
     {
+        version: 'v4.19.1',
+        date: '22 décembre 2026',
+        changes: [
+            "**Thème « Super RGB »** : les couleurs ne clignotent plus, elles défilent maintenant de façon fluide.",
+        ]
+    },
+    {
         version: 'v4.19.0',
         date: '22 décembre 2026',
         changes: [

@@ -1,7 +1,7 @@
 import { updatesLog } from './modules/updates-data.js';
 import { installNativeFileSaving } from './modules/native-files.js';
 
-const APP_VERSION = 'v4.19.0';
+const APP_VERSION = 'v4.19.1';
 
 // Appli Android / iPhone : PDF et CSV proposés dans le menu « Partager » du téléphone
 installNativeFileSaving();
@@ -412,7 +412,9 @@ systemDark.addEventListener('change', () => {
     if (getAppMode() === 'auto') applyTheme(localStorage.getItem('appTheme') || 'neutre');
 });
 
-// Thème Super RGB : la teinte --rgb-h fait un tour complet en 12 s, par pas de 6° (tout styles/app.css en découle).
+// Thème Super RGB : la teinte --rgb-h des couleurs unies fait un tour en 36 s. Les pas (2°) sont trop petits pour se voir :
+// plus grands, ça clignote ; plus fréquents, toute la page est recalculée trop souvent. Le mouvement vif (dégradés,
+// contours) est animé à part dans styles/app.css.
 // À l'arrêt quand l'appli n'est pas à l'écran, ou si le téléphone demande moins d'animations.
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let rgbTimer = null;
@@ -426,7 +428,7 @@ function startRgbCycle(active) {
     }
     rgbTimer = setInterval(() => {
         if (document.hidden || reducedMotion.matches) return;
-        rgbHue = (rgbHue + 6) % 360;
+        rgbHue = (rgbHue + 2) % 360;
         document.documentElement.style.setProperty('--rgb-h', rgbHue);
     }, 200);
 }
