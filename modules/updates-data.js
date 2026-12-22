@@ -1,5 +1,12 @@
 export const updatesLog = [
     {
+        version: 'v4.19.2',
+        date: '22 décembre 2026',
+        changes: [
+            "**Thème « Super RGB »** : le bandeau lumineux et le fond ne disparaissent plus par instants sur téléphone, et les dégradés sont plus doux.",
+        ]
+    },
+    {
         version: 'v4.19.1',
         date: '22 décembre 2026',
         changes: [

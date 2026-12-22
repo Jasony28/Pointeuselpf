@@ -1,7 +1,7 @@
 import { updatesLog } from './modules/updates-data.js';
 import { installNativeFileSaving } from './modules/native-files.js';
 
-const APP_VERSION = 'v4.19.1';
+const APP_VERSION = 'v4.19.2';
 
 // Appli Android / iPhone : PDF et CSV proposés dans le menu « Partager » du téléphone
 installNativeFileSaving();
@@ -354,8 +354,8 @@ const decors = {
         <img class="decor-mx-ride" src="${asset('./themes/motocross/moto.svg')}" alt="">
         <img class="decor-mx-ride decor-mx-rival" src="${asset('./themes/motocross/moto.svg')}" alt="">
         <div class="decor-mx-board"><span class="decor-mx-board-text">${pitBoardMessage()}</span></div>`,
-    // Bandeau LED tout autour de l'écran : l'arc-en-ciel tourne derrière un cadre découpé
-    rgb: () => '<div class="decor-rgb-frame"><i></i></div>',
+    // Bandeau LED tout autour de l'écran : une bande fine par côté
+    rgb: () => '<div class="decor-rgb-frame"><i></i><i></i><i></i><i></i></div>',
 };
 
 // Panneau de stand : un nouveau message à chaque apparition

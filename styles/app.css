@@ -2334,12 +2334,15 @@ html[data-skin="motocross"] #live-tracker-container::before {
    Couleurs unies : elles découlent de --rgb-h, qui dérive lentement (startRgbCycle dans app.js). Ne pas l'animer
    vite : toute la page serait recalculée à chaque image.
    Dégradés : ils glissent en continu, chacun sur son seul élément : rgb-slide (bandes et textes) et rgb-spin
-   (contours, angle --rgb-a non hérité). Le halo de fond et le bandeau LED tournent par transform. */
+   (contours, angle --rgb-a non hérité).
+   Jamais de grand calque qui tourne (disque plus grand que l'écran) : la mémoire graphique des téléphones ne suit
+   pas et le calque disparaît par instants, ce qui fait clignoter tout l'écran. */
 @property --rgb-a { syntax: '<angle>'; inherits: false; initial-value: 45deg; }
 @keyframes rgb-spin { to { --rgb-a: 405deg; } }
 @keyframes rgb-slide { to { background-position: 340px 0; } }
 @keyframes rgb-slide-y { to { background-position: 0 340px; } }
-@keyframes rgb-turn { to { transform: rotate(360deg); } }
+@keyframes rgb-frame-x { from { background-position: var(--from, 0px) 0; } to { background-position: calc(var(--from, 0px) + 340px) 0; } }
+@keyframes rgb-frame-y { from { background-position: 0 var(--from, 0px); } to { background-position: 0 calc(var(--from, 0px) + 340px); } }
 html[data-skin="rgb"] {
     --rgb-h: 320;
     --rgb-1: oklch(0.8 0.19 var(--rgb-h));
@@ -2348,7 +2351,7 @@ html[data-skin="rgb"] {
     --rgb-4: oklch(0.8 0.19 calc(var(--rgb-h) + 180));
     --rgb-5: oklch(0.8 0.19 calc(var(--rgb-h) + 240));
     --rgb-6: oklch(0.8 0.19 calc(var(--rgb-h) + 300));
-    --rgb-stops: oklch(0.8 0.19 320), oklch(0.8 0.19 20), oklch(0.8 0.19 80), oklch(0.8 0.19 140), oklch(0.8 0.19 200), oklch(0.8 0.19 260), oklch(0.8 0.19 320);
+    --rgb-stops: oklch(0.8 0.19 320), oklch(0.8 0.19 350), oklch(0.8 0.19 20), oklch(0.8 0.19 50), oklch(0.8 0.19 80), oklch(0.8 0.19 110), oklch(0.8 0.19 140), oklch(0.8 0.19 170), oklch(0.8 0.19 200), oklch(0.8 0.19 230), oklch(0.8 0.19 260), oklch(0.8 0.19 290), oklch(0.8 0.19 320);
     --rgb-line: linear-gradient(90deg, var(--rgb-stops));
     --rgb-glow: 0 0 18px -2px oklch(0.75 0.2 var(--rgb-h) / 0.65);
     accent-color: var(--color-primary);
@@ -2361,50 +2364,39 @@ html[data-skin="rgb"] * { scrollbar-color: var(--color-primary) transparent; }
 html[data-skin="rgb"] ::-webkit-scrollbar-thumb { background-color: var(--color-primary); }
 html[data-skin="rgb"] ::selection { background: var(--color-primary); color: var(--color-on-primary); }
 
-/* Fond : grand halo arc-en-ciel qui tourne lentement, sous une grille de LED */
+/* Fond : halos de couleur fixes sous une grille de LED */
 html[data-skin="rgb"] { background: #07070d; }
 html[data-skin="rgb"] body { background: transparent; }
-html[data-skin="rgb"]::before,
 html[data-skin="rgb"] body::before {
     content: '';
     position: fixed;
+    inset: 0;
     z-index: -1;
     pointer-events: none;
-}
-html[data-skin="rgb"]::before {
-    top: calc(50vh - 75vmax);
-    left: calc(50vw - 75vmax);
-    width: 150vmax;
-    height: 150vmax;
-    background: conic-gradient(#ff2d55, #ffb300, #3dff6e, #00e5ff, #5b5bff, #ff3df2, #ff2d55);
-    opacity: 0.24;
-    animation: rgb-turn 40s linear infinite;
-}
-html[data-skin="rgb"] body::before {
-    inset: 0;
     background:
         radial-gradient(circle, transparent 0 1.5px, rgba(7, 7, 13, 0.72) 2.5px) 0 0 / 18px 18px,
-        radial-gradient(120% 90% at 50% 50%, rgba(7, 7, 13, 0.55), transparent);
+        radial-gradient(90% 60% at 0% 0%, rgba(255, 45, 85, 0.26), transparent 70%),
+        radial-gradient(90% 60% at 100% 0%, rgba(255, 61, 242, 0.24), transparent 70%),
+        radial-gradient(90% 60% at 100% 100%, rgba(0, 229, 255, 0.22), transparent 70%),
+        radial-gradient(90% 60% at 0% 100%, rgba(61, 255, 110, 0.18), transparent 70%);
 }
 
-/* Bandeau LED autour de l'écran (posé par app.js dans #theme-decor) */
-.decor-rgb-frame {
-    inset: 0;
-    padding: 3px;
-    overflow: hidden;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.decor-rgb-frame i {
-    position: absolute;
-    top: calc(50% - 75vmax);
-    left: calc(50% - 75vmax);
-    width: 150vmax;
-    height: 150vmax;
-    background: conic-gradient(#ff2d55, #ffb300, #3dff6e, #00e5ff, #5b5bff, #ff3df2, #ff2d55);
-    animation: rgb-turn 6s linear infinite;
-}
+/* Bandeau LED autour de l'écran (posé par app.js dans #theme-decor) : 4 bandes fines. La lumière part du coin en
+   haut à gauche et rejoint celui en bas à droite ; --from décale chaque bande pour que les coins se raccordent. */
+.theme-decor > .decor-rgb-frame { inset: 0; will-change: auto; }
+.decor-rgb-frame i { position: absolute; background: var(--rgb-line) 0 0 / 340px 100%; animation: rgb-frame-x 6s linear infinite; }
+.decor-rgb-frame i:nth-child(1) { inset: 0 0 auto; height: 3px; }
+.decor-rgb-frame i:nth-child(2) { --from: -100dvh; inset: auto 0 0; height: 3px; }
+.decor-rgb-frame i:nth-child(n+3) { background: linear-gradient(180deg, var(--rgb-stops)) 0 0 / 100% 340px; animation-name: rgb-frame-y; }
+.decor-rgb-frame i:nth-child(3) { inset: 0 auto 0 0; width: 3px; }
+.decor-rgb-frame i:nth-child(4) { --from: -100vw; inset: 0 0 0 auto; width: 3px; }
+
+/* Pas de flou derrière les barres et les fenêtres : recalculé à chaque image, il sature la carte graphique */
+html[data-skin="rgb"] :is(.topbar, .bottom-nav, .sidebar-backdrop, .modal, .fixed.inset-0) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-skin="rgb"] .topbar { background: #07070d; }
+html[data-skin="rgb"] .bottom-nav { background: var(--color-surface); }
+html[data-skin="rgb"] .sidebar-backdrop,
+html[data-skin="rgb"] .modal { background: rgba(4, 4, 10, 0.78); }
 
 /* Cartes, fenêtres et messages : contour arc-en-ciel + lueur.
    Les cartes d'alerte (bordure --color-warning / --color-danger) gardent leur couleur, qui a un sens. */
