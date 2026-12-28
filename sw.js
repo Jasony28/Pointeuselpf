@@ -110,6 +110,8 @@ precaching.precacheAndRoute([
     { url: 'themes/ktm/piste.svg', revision: APP_VERSION },
     { url: 'themes/ktm/drapeau.svg', revision: APP_VERSION },
     { url: 'themes/ktm/traces.svg', revision: APP_VERSION },
+    { url: 'themes/ktm/logo.svg', revision: APP_VERSION },
+    { url: 'themes/ktm/logo-plaque.svg', revision: APP_VERSION },
 ]);
 
 // Stratégie pour les pages HTML

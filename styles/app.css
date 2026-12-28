@@ -2255,7 +2255,7 @@ html[data-skin="motocross"] {
     --mx-traces: url("../themes/motocross/traces.svg"); --mx-piste: url("../themes/motocross/piste.svg"); --mx-drapeau: url("../themes/motocross/drapeau.svg");
 }
 html[data-skin="ktm"] {
-    --mx-main: #ff6600; --mx-light: #ff9a4d; --mx-dark: #111113; --mx-rgb: 255 102 0; --mx-rgb-2: 255 179 128;
+    --mx-check: #ff6600; --mx-main: #ff6600; --mx-light: #ff9a4d; --mx-dark: #111113; --mx-rgb: 255 102 0; --mx-rgb-2: 255 179 128;
     --mx-sky-bg: linear-gradient(180deg, #1d120a 0%, #0c0c0e 60%, #140d08 100%);
     --mx-badge: linear-gradient(135deg, #ff7a1a, #d94f00);
     --mx-traces: url("../themes/ktm/traces.svg"); --mx-piste: url("../themes/ktm/piste.svg"); --mx-drapeau: url("../themes/ktm/drapeau.svg");
@@ -2304,7 +2304,7 @@ html:is([data-skin="motocross"], [data-skin="ktm"]) .topbar::after {
     right: 0;
     bottom: -8px;
     height: 8px;
-    background: conic-gradient(#fff 25%, var(--mx-dark) 0 50%, #fff 0 75%, var(--mx-dark) 0) 0 0 / 8px 8px;
+    background: conic-gradient(var(--mx-check, #fff) 25%, var(--mx-dark) 0 50%, var(--mx-check, #fff) 0 75%, var(--mx-dark) 0) 0 0 / 8px 8px;
     opacity: 0.9;
     pointer-events: none;
 }
@@ -2340,6 +2340,18 @@ html:is([data-skin="motocross"], [data-skin="ktm"]) #live-tracker-container::bef
     filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
     pointer-events: none;
 }
+/* KTM : grand logo en filigrane derrière les pages, et logo à la place de l'horloge (menu, connexion) */
+html[data-skin="ktm"] body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("../themes/ktm/logo.svg") center 46% / min(82vw, 760px) auto no-repeat;
+    opacity: 0.13;
+}
+html[data-skin="ktm"] .brand-mark { width: 52px; background: #ff6600 url("../themes/ktm/logo-plaque.svg") center / 50px auto no-repeat; }
+html[data-skin="ktm"] .brand-mark svg { display: none; }
 /* KTM : noir sur orange (le blanc y serait peu lisible) */
 html[data-skin="ktm"] .btn-primary,
 html[data-skin="ktm"] .tracker-btn-start,

@@ -19,4 +19,5 @@
   </defs>
   <g class="f f1"><use href="#flag" transform="translate(60 60) rotate(-34) scale(-1 1)"/></g>
   <g class="f f2"><use href="#flag" transform="translate(60 60) rotate(34)"/></g>
+  <g transform="translate(29 32) scale(.4)"><path d="M2 -7H162L150 47H-10Z" fill="#ff6600" stroke="#111113" stroke-width="3"/><path transform="translate(8.500 0) skewX(-12)" d="M0 0H13V14L26 0H42L24 19L43 40H27L13 25V40H0ZM46 0H86V12H72.5V40H59.5V12H46ZM90 40V0H106L114.500 17L123 0H139V40H126.500V20L118 36H111L102.500 20V40Z" fill="#111113"/></g>
 </svg>

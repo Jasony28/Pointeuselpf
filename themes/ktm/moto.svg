@@ -7,8 +7,6 @@
     .roost circle:nth-child(2n) { animation-delay: -.25s; }
     .roost circle:nth-child(3n) { animation-delay: -.45s; }
     @keyframes roost { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(-26px, -16px); opacity: 0; } }
-    .name { font: italic 900 13px 'Arial Black', Arial, Helvetica, sans-serif; letter-spacing: .4px; }
-    .brand { font: italic 900 10.5px 'Arial Black', Arial, Helvetica, sans-serif; letter-spacing: .2px; }
     .model { font: 900 5.6px 'Arial Black', Arial, Helvetica, sans-serif; letter-spacing: .3px; }
     .num { font: 900 17px 'Arial Black', Arial, Helvetica, sans-serif; }
   </style>
@@ -77,13 +75,13 @@
   <path d="M90 86C112 92 142 94 172 84L178 92C148 104 114 102 90 94Z" fill="#111113"/>
   <path d="M158 88L195 78L217 98L194 130L174 126L162 108Z" fill="#ff6600"/>
   <path d="M166 98L201 85.5L211 97L176 112Z" fill="#141416"/>
-  <text class="brand" fill="#fff" transform="translate(178.500 107) rotate(-21)">KTM</text>
+  <path fill="#ff6600" transform="translate(175.5 99.3) rotate(-21) scale(0.18) skewX(-12)" d="M0 0H13V14L26 0H42L24 19L43 40H27L13 25V40H0ZM46 0H86V12H72.5V40H59.5V12H46ZM90 40V0H106L114.500 17L123 0H139V40H126.500V20L118 36H111L102.500 20V40Z"/>
   <path d="M180 114L208 103L197 118L184 121Z" fill="#fff"/>
 
   <!-- buste : maillot bleu, marque dans le dos -->
   <path d="M126 76L166 44" stroke="#e85a00" stroke-width="27" stroke-linecap="round"/>
   <path d="M117 66L156 34" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
-  <text class="name" fill="#fff" transform="translate(125 78.500) rotate(-39)">KTM</text>
+  <path fill="#fff" transform="translate(119 71) rotate(-39) scale(0.27) skewX(-12)" d="M0 0H13V14L26 0H42L24 19L43 40H27L13 25V40H0ZM46 0H86V12H72.5V40H59.5V12H46ZM90 40V0H106L114.500 17L123 0H139V40H126.500V20L118 36H111L102.500 20V40Z"/>
 
   <!-- bras, gant, guidon -->
   <path d="M201 66L190 55" stroke="#22252e" stroke-width="4.5" stroke-linecap="round"/>
