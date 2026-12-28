@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">
+  <!-- Deux drapeaux à damier croisés qui s'agitent (thème Honda) -->
+  <style>
+    .f { transform-box: view-box; animation: wave 1.1s ease-in-out infinite alternate; }
+    .f1 { transform-origin: 60px 60px; }
+    .f2 { transform-origin: 60px 60px; animation-direction: alternate-reverse; }
+    @keyframes wave { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  </style>
+  <defs>
+    <pattern id="damier" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#fff"/>
+      <rect width="6" height="6" fill="#111113"/>
+      <rect x="6" y="6" width="6" height="6" fill="#111113"/>
+    </pattern>
+    <g id="flag">
+      <path d="M0 0V-56" stroke="#d7dbe6" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M1.500-55C12-60 22-50 37.500-55V-31C22-26 12-36 1.500-31Z" fill="url(#damier)" stroke="#ee1c2e" stroke-width="1.6" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <g class="f f1"><use href="#flag" transform="translate(60 60) rotate(-34) scale(-1 1)"/></g>
+  <g class="f f2"><use href="#flag" transform="translate(60 60) rotate(34)"/></g>
+  <rect x="24" y="32" width="72" height="19" rx="3" fill="#e4002b" stroke="#fff" stroke-width="1.6"/><path fill="#fff" fill-rule="evenodd" transform="translate(29.500 36) scale(.273)" d="M0 0H18V8H14V16H28V8H24V0H42V8H38V32H42V40H24V32H28V24H14V32H18V40H0V32H4V8H0ZM58 0H74Q86 0 86 12V28Q86 40 74 40H58Q46 40 46 28V12Q46 0 58 0ZM60 9Q56 9 56 13V27Q56 31 60 31H72Q76 31 76 27V13Q76 9 72 9ZM90 0H106L120 22V8H116V0H132V8H129V40H117L103 18V32H107V40H90V32H94V8H90ZM136 0H162Q176 0 176 14V26Q176 40 162 40H136V32H140V8H136ZM150 9V31H160Q166 31 166 25V15Q166 9 160 9ZM193 0H207L219 32H223V40H205V32H208L206.500 28H193.500L192 32H195V40H177V32H181ZM200 10L196 21H204Z"/>
+</svg>

@@ -1,5 +1,12 @@
 export const updatesLog = [
     {
+        version: 'v4.20.0',
+        date: '28 décembre 2026',
+        changes: [
+            "**Nouveau thème Motocross Honda** (Paramètres → Thème → Ambiances) : rouge racing, logo Honda dans le menu, en fond et au démarrage de l'appli, damier d'arrivée, piste de terre et traces de pneus. Une CRF450R n° 1 saute à travers l'écran, puis repasse en roue arrière avec une autre Honda à ses trousses, et le panneau de stand affiche « RIDE RED ».",
+        ]
+    },
+    {
         version: 'v4.19.3',
         date: '28 décembre 2026',
         changes: [
