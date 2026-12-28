@@ -1,7 +1,7 @@
 import { updatesLog } from './modules/updates-data.js';
 import { installNativeFileSaving } from './modules/native-files.js';
 
-const APP_VERSION = 'v4.19.3';
+const APP_VERSION = 'v4.20.0';
 
 // Appli Android / iPhone : PDF et CSV proposés dans le menu « Partager » du téléphone
 installNativeFileSaving();
@@ -286,6 +286,33 @@ export const themes = {
             '--radius-scale': '0.7',
         }
     },
+    // Thème « Motocross KTM » : même décor que la Yamaha, en orange et noir (illustrations dans themes/ktm)
+    ktm: {
+        name: 'Motocross KTM',
+        tagline: '450 SX-F, orange, noir et terre',
+        preview: '#ff6600',
+        group: 'ambiance',
+        skin: 'ktm',
+        decor: 'ktm',
+        dark: true,
+        fonts: ['Russo+One'],
+        previewBackground: `url("${asset('./themes/ktm/moto.svg')}") 62% 34% / 74% no-repeat, url("${asset('./themes/ktm/piste.svg')}") bottom / 220% no-repeat, radial-gradient(90% 70% at 80% 0%, rgba(255, 102, 0, 0.5), transparent 70%), linear-gradient(180deg, #1d120a, #0c0c0e)`,
+        colors: {
+            '--color-primary': '#ff6600',
+            '--color-primary-hover': '#ff8533',
+            '--color-on-primary': '#111113',
+            '--color-background': '#0c0c0e',
+            '--color-surface': '#19191c',
+            '--color-text-base': '#f7f4f1',
+            '--color-text-muted': '#b3aaa2',
+            '--color-border': '#3a2e26',
+            '--sidebar-bg': '#09090a',
+            '--sidebar-bg-2': '#33200f',
+            '--sidebar-active-bg': 'rgba(255, 102, 0, 0.2)',
+            '--font-display': "'Russo One', sans-serif",
+            '--radius-scale': '0.7',
+        }
+    },
     // Thème « Super RGB » : tout change de couleur en continu. La teinte --rgb-h (styles/app.css) tourne de 0 à 360°,
     // les couleurs ci-dessous en découlent. oklch : même luminosité quelle que soit la teinte, donc toujours lisible.
     rgb: {
@@ -339,6 +366,13 @@ export function preloadThemeFonts() {
     loadThemeFonts(Object.values(themes).flatMap(theme => theme.fonts || []));
 }
 
+// Décor des thèmes Motocross : la moto qui saute, puis qui roule avec un concurrent derrière, et le panneau de stand
+const motoDecor = (moto, rival) => `
+        <img class="decor-mx-jump" src="${asset(moto)}" alt="">
+        <img class="decor-mx-ride" src="${asset(moto)}" alt="">
+        <img class="decor-mx-ride decor-mx-rival" src="${asset(rival)}" alt="">
+        <div class="decor-mx-board"><span class="decor-mx-board-text"></span></div>`;
+
 // Décors animés posés devant l'appli (ils passent même devant les données, sans jamais capter le toucher)
 const decors = {
     noel: () => `
@@ -349,19 +383,19 @@ const decors = {
         <img class="decor-elf decor-elf-cane" src="${asset('./themes/noel/lutin-sucre-orge.svg')}" alt="">
         <img class="decor-banner" src="${asset('./themes/noel/lutins-banniere.svg')}" alt="">
         <div class="decor-santa-peek"><span class="decor-sign">${christmasCountdown()}</span><img src="${asset('./themes/noel/pere-noel-coucou.svg')}" alt=""></div>`,
-    motocross: () => `
-        <img class="decor-mx-jump" src="${asset('./themes/motocross/moto.svg')}" alt="">
-        <img class="decor-mx-ride" src="${asset('./themes/motocross/moto.svg')}" alt="">
-        <img class="decor-mx-ride decor-mx-rival" src="${asset('./themes/motocross/moto.svg')}" alt="">
-        <div class="decor-mx-board"><span class="decor-mx-board-text">${pitBoardMessage()}</span></div>`,
+    motocross: () => motoDecor('./themes/motocross/moto.svg', './themes/motocross/moto.svg'),
+    ktm: () => motoDecor('./themes/ktm/moto.svg', './themes/motocross/moto.svg'),
     // Bandeau LED tout autour de l'écran : une bande fine par côté
     rgb: () => '<div class="decor-rgb-frame"><i></i><i></i><i></i><i></i></div>',
 };
 
 // Panneau de stand : un nouveau message à chaque apparition
-const pitBoardMessages = ['P1 · YAMAHA', 'GAZ !', 'HOLESHOT !', '+2.4 s', 'YZ450F N° 1', 'DERNIER TOUR'];
+const pitBoardMessages = {
+    motocross: ['P1 · YAMAHA', 'GAZ !', 'HOLESHOT !', '+2.4 s', 'YZ450F N° 1', 'DERNIER TOUR'],
+    ktm: ['READY TO RACE', 'P1 · KTM', 'GAZ !', 'HOLESHOT !', '+2.4 s', '450 SX-F N° 1', 'DERNIER TOUR'],
+};
 let pitBoardIndex = 0;
-const pitBoardMessage = () => pitBoardMessages[pitBoardIndex++ % pitBoardMessages.length];
+const pitBoardMessage = (decor) => pitBoardMessages[decor][pitBoardIndex++ % pitBoardMessages[decor].length];
 
 // Pancarte du Père Noël : « J-12 avant Noël », remise à jour à chaque apparition
 function christmasCountdown(now = new Date()) {
@@ -389,9 +423,13 @@ function applyDecor(name) {
     layer.querySelector('.decor-santa-peek')?.addEventListener('animationiteration', () => {
         layer.querySelector('.decor-sign').textContent = christmasCountdown();
     });
-    layer.querySelector('.decor-mx-board')?.addEventListener('animationiteration', () => {
-        layer.querySelector('.decor-mx-board-text').textContent = pitBoardMessage();
-    });
+    const pitBoard = layer.querySelector('.decor-mx-board-text');
+    if (pitBoard) {
+        pitBoardIndex = 0;
+        const showMessage = () => { pitBoard.textContent = pitBoardMessage(name); };
+        showMessage();
+        pitBoard.parentElement.addEventListener('animationiteration', showMessage);
+    }
     document.body.appendChild(layer);
 }
 
