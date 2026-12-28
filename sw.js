@@ -106,12 +106,12 @@ precaching.precacheAndRoute([
     { url: 'themes/motocross/drapeau.svg', revision: APP_VERSION },
     { url: 'themes/motocross/boue.svg', revision: APP_VERSION },
     { url: 'themes/motocross/traces.svg', revision: APP_VERSION },
-    { url: 'themes/ktm/moto.svg', revision: APP_VERSION },
-    { url: 'themes/ktm/piste.svg', revision: APP_VERSION },
-    { url: 'themes/ktm/drapeau.svg', revision: APP_VERSION },
-    { url: 'themes/ktm/traces.svg', revision: APP_VERSION },
-    { url: 'themes/ktm/logo.svg', revision: APP_VERSION },
-    { url: 'themes/ktm/logo-plaque.svg', revision: APP_VERSION },
+    { url: 'themes/honda/moto.svg', revision: APP_VERSION },
+    { url: 'themes/honda/piste.svg', revision: APP_VERSION },
+    { url: 'themes/honda/drapeau.svg', revision: APP_VERSION },
+    { url: 'themes/honda/traces.svg', revision: APP_VERSION },
+    { url: 'themes/honda/logo.svg', revision: APP_VERSION },
+    { url: 'themes/honda/aile.svg', revision: APP_VERSION },
 ]);
 
 // Stratégie pour les pages HTML

@@ -286,29 +286,28 @@ export const themes = {
             '--radius-scale': '0.7',
         }
     },
-    // Thème « Motocross KTM » : même décor que la Yamaha, en orange et noir (illustrations dans themes/ktm)
-    ktm: {
-        name: 'Motocross KTM',
-        tagline: '450 SX-F, orange, noir et terre',
-        preview: '#ff6600',
+    // Thème « Motocross Honda » : même décor que la Yamaha, en rouge Honda (illustrations dans themes/honda)
+    honda: {
+        name: 'Motocross Honda',
+        tagline: 'CRF450R, rouge, blanc et terre',
+        preview: '#ee1c2e',
         group: 'ambiance',
-        skin: 'ktm',
-        decor: 'ktm',
+        skin: 'honda',
+        decor: 'honda',
         dark: true,
         fonts: ['Russo+One'],
-        previewBackground: `url("${asset('./themes/ktm/moto.svg')}") 62% 34% / 74% no-repeat, url("${asset('./themes/ktm/piste.svg')}") bottom / 220% no-repeat, radial-gradient(90% 70% at 80% 0%, rgba(255, 102, 0, 0.5), transparent 70%), linear-gradient(180deg, #1d120a, #0c0c0e)`,
+        previewBackground: `url("${asset('./themes/honda/moto.svg')}") 62% 34% / 74% no-repeat, url("${asset('./themes/honda/piste.svg')}") bottom / 220% no-repeat, radial-gradient(90% 70% at 80% 0%, rgba(238, 28, 46, 0.5), transparent 70%), linear-gradient(180deg, #21090d, #0c0c0e)`,
         colors: {
-            '--color-primary': '#ff6600',
-            '--color-primary-hover': '#ff8533',
-            '--color-on-primary': '#111113',
+            '--color-primary': '#ee1c2e',
+            '--color-primary-hover': '#ff4152',
             '--color-background': '#0c0c0e',
             '--color-surface': '#19191c',
-            '--color-text-base': '#f7f4f1',
-            '--color-text-muted': '#b3aaa2',
-            '--color-border': '#3a2e26',
+            '--color-text-base': '#faf5f5',
+            '--color-text-muted': '#b5a9ab',
+            '--color-border': '#3d272b',
             '--sidebar-bg': '#09090a',
-            '--sidebar-bg-2': '#33200f',
-            '--sidebar-active-bg': 'rgba(255, 102, 0, 0.2)',
+            '--sidebar-bg-2': '#380d14',
+            '--sidebar-active-bg': 'rgba(238, 28, 46, 0.2)',
             '--font-display': "'Russo One', sans-serif",
             '--radius-scale': '0.7',
         }
@@ -384,7 +383,7 @@ const decors = {
         <img class="decor-banner" src="${asset('./themes/noel/lutins-banniere.svg')}" alt="">
         <div class="decor-santa-peek"><span class="decor-sign">${christmasCountdown()}</span><img src="${asset('./themes/noel/pere-noel-coucou.svg')}" alt=""></div>`,
     motocross: () => motoDecor('./themes/motocross/moto.svg'),
-    ktm: () => motoDecor('./themes/ktm/moto.svg'),
+    honda: () => motoDecor('./themes/honda/moto.svg'),
     // Bandeau LED tout autour de l'écran : une bande fine par côté
     rgb: () => '<div class="decor-rgb-frame"><i></i><i></i><i></i><i></i></div>',
 };
@@ -392,7 +391,7 @@ const decors = {
 // Panneau de stand : un nouveau message à chaque apparition
 const pitBoardMessages = {
     motocross: ['P1 · YAMAHA', 'GAZ !', 'HOLESHOT !', '+2.4 s', 'YZ450F N° 1', 'DERNIER TOUR'],
-    ktm: ['READY TO RACE', 'P1 · KTM', 'GAZ !', 'HOLESHOT !', '+2.4 s', '450 SX-F N° 1', 'DERNIER TOUR'],
+    honda: ['RIDE RED', 'P1 · HONDA', 'GAZ !', 'HOLESHOT !', '+2.4 s', 'CRF450R N° 1', 'DERNIER TOUR'],
 };
 let pitBoardIndex = 0;
 const pitBoardMessage = (decor) => pitBoardMessages[decor][pitBoardIndex++ % pitBoardMessages[decor].length];

@@ -15,9 +15,9 @@
 
   // Thème « Chat » choisi dans les Paramètres : le chat s'invite au démarrage
   // Thème « Super RGB » : les couleurs de l'animation font un tour complet
-  // Thème « Motocross KTM » : orange et noir, logo et moto sur la route
-  let catTheme = false, rgbTheme = false, ktmTheme = false;
-  try { ktmTheme = localStorage.getItem('appTheme') === 'ktm'; catTheme = localStorage.getItem('appTheme') === 'chat'; rgbTheme = localStorage.getItem('appTheme') === 'rgb'; } catch (e) { /* stockage indisponible */ }
+  // Thème « Motocross Honda » : rouge, logo et moto sur la route
+  let catTheme = false, rgbTheme = false, hondaTheme = false;
+  try { hondaTheme = localStorage.getItem('appTheme') === 'honda'; catTheme = localStorage.getItem('appTheme') === 'chat'; rgbTheme = localStorage.getItem('appTheme') === 'rgb'; } catch (e) { /* stockage indisponible */ }
 
   const css = `
   #pt-splash{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;
@@ -88,17 +88,17 @@
   @keyframes ptBlink{0%,100%{opacity:.45}50%{opacity:1}}
   #pt-splash.pt-rgb{background:radial-gradient(120% 90% at 50% 35%,#4a1e4a 0%,#1a0d24 55%,#07070d 100%);animation:ptHue 10s linear infinite}
   @keyframes ptHue{from{filter:hue-rotate(0) saturate(1.8)}to{filter:hue-rotate(360deg) saturate(1.8)}}
-  #pt-splash.pt-ktm{background:radial-gradient(120% 90% at 50% 35%,#5a2600 0%,#1a0f08 55%,#0a0a0b 100%)}
+  #pt-splash.pt-honda{background:radial-gradient(120% 90% at 50% 35%,#5e0713 0%,#1c080b 55%,#0a0a0b 100%)}
   #pt-splash .pt-logo{width:230px;max-width:60vw;margin:0 0 22px;opacity:0;transform:translateX(-60vw) skewX(-20deg);
     animation:ptCat 1.1s .5s cubic-bezier(.2,1.2,.4,1) forwards}
-  #pt-splash.pt-ktm .pt-glow{background:radial-gradient(circle,rgba(255,102,0,.5),transparent 65%)}
-  #pt-splash.pt-ktm .pt-ring,#pt-splash.pt-ktm .pt-hand-m{stroke:#ff6600}
-  #pt-splash.pt-ktm .pt-road stop{stop-color:#ff6600}
-  #pt-splash.pt-ktm .pt-pin.p2 path{fill:#ff6600}#pt-splash.pt-ktm .pt-pin.p1 path,#pt-splash.pt-ktm .pt-pin.p4 path{fill:#fff}
-  #pt-splash.pt-ktm .pt-bar i{background:linear-gradient(90deg,#d94f00,#ff8533)}
-  #pt-splash.pt-ktm .pt-sub{color:#ff9a4d;font-weight:700;letter-spacing:.14em}
-  #pt-splash.pt-ktm .pt-msg{color:#f7f4f1}
-  #pt-splash.pt-ktm .pt-skip{color:#b3aaa2}
+  #pt-splash.pt-honda .pt-glow{background:radial-gradient(circle,rgba(238,28,46,.5),transparent 65%)}
+  #pt-splash.pt-honda .pt-ring,#pt-splash.pt-honda .pt-hand-m{stroke:#ee1c2e}
+  #pt-splash.pt-honda .pt-road stop{stop-color:#ee1c2e}
+  #pt-splash.pt-honda .pt-pin.p2 path{fill:#ee1c2e}#pt-splash.pt-honda .pt-pin.p1 path,#pt-splash.pt-honda .pt-pin.p4 path{fill:#fff}
+  #pt-splash.pt-honda .pt-bar i{background:linear-gradient(90deg,#a80019,#ff4152)}
+  #pt-splash.pt-honda .pt-sub{color:#ff8a94;font-weight:700;letter-spacing:.14em}
+  #pt-splash.pt-honda .pt-msg{color:#faf5f5}
+  #pt-splash.pt-honda .pt-skip{color:#b5a9ab}
   @media (prefers-reduced-motion: reduce){#pt-splash.pt-rgb{animation:none}#pt-splash *{animation-duration:.01s!important;animation-delay:0s!important}}
   `;
 
@@ -120,7 +120,7 @@
   const el = document.createElement('div');
   el.id = 'pt-splash';
   if (rgbTheme) el.className = 'pt-rgb';
-  if (ktmTheme) el.className = 'pt-ktm';
+  if (hondaTheme) el.className = 'pt-honda';
   el.setAttribute('role', 'button');
   el.setAttribute('aria-label', "Touchez pour passer l'animation");
   el.innerHTML = `
@@ -130,7 +130,7 @@
       <path class="pt-dash" d="M 24 150 C 90 70, 140 185, 200 120 S 310 40, 376 104"/>
       <path class="pt-line" d="M 24 150 C 90 70, 140 185, 200 120 S 310 40, 376 104"/>
       ${pin('p1', 24, 150, '#ffb547')}${pin('p2', 200, 120, '#7aa2ff')}${pin('p4', 376, 104, '#3ddc97')}
-      <g class="pt-car">${ktmTheme ? '<image href="./themes/ktm/moto.svg" x="-30" y="-40" width="60" height="41"/>' : '<rect x="-11" y="-6" width="22" height="12" rx="4" fill="#fff"/><rect x="2" y="-4" width="6" height="8" rx="2" fill="#33ccff"/>'}</g>
+      <g class="pt-car">${hondaTheme ? '<image href="./themes/honda/moto.svg" x="-30" y="-40" width="60" height="41"/>' : '<rect x="-11" y="-6" width="22" height="12" rx="4" fill="#fff"/><rect x="2" y="-4" width="6" height="8" rx="2" fill="#33ccff"/>'}</g>
     </svg>
     <div class="pt-clock">
       <div class="pt-glow"></div>
@@ -144,10 +144,10 @@
       </svg>
     </div>
     ${catTheme ? '<img class="pt-cat" src="./themes/chat/chat-coucou-jour.svg" alt="">' : ''}
-    ${ktmTheme ? '<img class="pt-logo" src="./themes/ktm/logo.svg" alt="KTM">' : ''}
+    ${hondaTheme ? '<img class="pt-logo" src="./themes/honda/logo.svg" alt="Honda">' : ''}
     <div class="pt-title">${title}</div>
-    <div class="pt-sub">${ktmTheme ? 'READY TO RACE' : 'Vos heures, vos chantiers, vos trajets.'}</div>
-    <div class="pt-msg"><b>${ktmTheme ? 'Tour de chauffe…' : 'Préparation de votre journée…'}</b></div>
+    <div class="pt-sub">${hondaTheme ? 'RIDE RED' : 'Vos heures, vos chantiers, vos trajets.'}</div>
+    <div class="pt-msg"><b>${hondaTheme ? 'Tour de chauffe…' : 'Préparation de votre journée…'}</b></div>
     <div class="pt-bottom"><div class="pt-bar"><i></i></div><div class="pt-skip">Touchez l'écran pour passer</div></div>`;
 
   // Étoiles
@@ -163,7 +163,7 @@
   // Messages qui défilent (avec la route : départ dépôt → chantiers → retour)
   const msgs = catTheme
     ? ['Le chat se réveille…', 'Il s\'étire', 'Il file vers les chantiers', 'Il compte les kilomètres', 'Retour au panier', 'Miaou, c\'est parti !']
-    : ktmTheme ? ['Tour de chauffe…', 'Grille de départ', 'Holeshot !', 'Gaz sur les chantiers', 'Dernier tour', 'Ready to race !']
+    : hondaTheme ? ['Tour de chauffe…', 'Grille de départ', 'Holeshot !', 'Gaz sur les chantiers', 'Dernier tour', 'Ride red !']
     : ['Préparation de votre journée…', 'Départ du dépôt', 'En route vers les chantiers', 'Calcul des kilomètres', 'Retour au dépôt', "C'est parti !"];
   const msgEl = el.querySelector('.pt-msg');
   const timers = msgs.slice(1).map((m, i) => setTimeout(() => { msgEl.innerHTML = `<b>${m}</b>`; }, (1300 + i * 1800) / SPEED));
