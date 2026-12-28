@@ -3,7 +3,7 @@ export const updatesLog = [
         version: 'v4.20.0',
         date: '28 décembre 2026',
         changes: [
-            "**Nouveau thème Motocross KTM** (Paramètres → Thème → Ambiances) : orange et noir, damier d'arrivée, piste de terre et traces de pneus. Une 450 SX-F n° 1 saute à travers l'écran, puis repasse en roue arrière avec la Yamaha bleue à ses trousses, et le panneau de stand affiche « READY TO RACE ».",
+            "**Nouveau thème Motocross KTM** (Paramètres → Thème → Ambiances) : orange et noir, damier d'arrivée, piste de terre et traces de pneus. Une 450 SX-F n° 1 saute à travers l'écran, puis repasse en roue arrière avec une autre KTM à ses trousses, et le panneau de stand affiche « READY TO RACE ».",
         ]
     },
     {

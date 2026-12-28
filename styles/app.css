@@ -2705,7 +2705,7 @@ html[data-skin="rgb"] #page-content .retro-banner * { color: var(--color-on-prim
     animation: mx-ride 26s linear 17s infinite, mx-wheelie 26s ease-in-out 17s infinite;
 }
 .decor-mx-rival { width: 78px; filter: hue-rotate(-105deg) saturate(0.9); animation-delay: 18.1s, 19.4s; }
-.decor-ktm .decor-mx-rival { filter: none; } /* chez KTM, le concurrent est la Yamaha bleue */
+.decor-ktm .decor-mx-rival { filter: none; } /* chez KTM, le concurrent est aussi une KTM orange */
 @keyframes mx-ride {
     0% { translate: -120px 0; }
     24%, 100% { translate: calc(100vw + 30px) 0; }

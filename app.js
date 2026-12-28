@@ -367,10 +367,10 @@ export function preloadThemeFonts() {
 }
 
 // Décor des thèmes Motocross : la moto qui saute, puis qui roule avec un concurrent derrière, et le panneau de stand
-const motoDecor = (moto, rival) => `
+const motoDecor = (moto) => `
         <img class="decor-mx-jump" src="${asset(moto)}" alt="">
         <img class="decor-mx-ride" src="${asset(moto)}" alt="">
-        <img class="decor-mx-ride decor-mx-rival" src="${asset(rival)}" alt="">
+        <img class="decor-mx-ride decor-mx-rival" src="${asset(moto)}" alt="">
         <div class="decor-mx-board"><span class="decor-mx-board-text"></span></div>`;
 
 // Décors animés posés devant l'appli (ils passent même devant les données, sans jamais capter le toucher)
@@ -383,8 +383,8 @@ const decors = {
         <img class="decor-elf decor-elf-cane" src="${asset('./themes/noel/lutin-sucre-orge.svg')}" alt="">
         <img class="decor-banner" src="${asset('./themes/noel/lutins-banniere.svg')}" alt="">
         <div class="decor-santa-peek"><span class="decor-sign">${christmasCountdown()}</span><img src="${asset('./themes/noel/pere-noel-coucou.svg')}" alt=""></div>`,
-    motocross: () => motoDecor('./themes/motocross/moto.svg', './themes/motocross/moto.svg'),
-    ktm: () => motoDecor('./themes/ktm/moto.svg', './themes/motocross/moto.svg'),
+    motocross: () => motoDecor('./themes/motocross/moto.svg'),
+    ktm: () => motoDecor('./themes/ktm/moto.svg'),
     // Bandeau LED tout autour de l'écran : une bande fine par côté
     rgb: () => '<div class="decor-rgb-frame"><i></i><i></i><i></i><i></i></div>',
 };
