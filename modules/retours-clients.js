@@ -6,6 +6,7 @@
 import { collection, query, where, getDocs, doc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 import { db, currentUser, showToast, showInfoModal } from "../app.js";
 import { escapeHTML } from './work-profile.js';
+import { loadHeic } from './libs.js';
 
 export const RETOURS = 'retoursClients';
 
@@ -97,23 +98,45 @@ async function findTeammatePointages(pointage) {
     return [...byUser.values()];
 }
 
-/** Réduit une photo (JPEG, 1000 px au plus) pour qu'elle tienne dans le document Firestore. */
-export function compressImage(file, maxSide = PHOTO_MAX_SIDE, quality = 0.7) {
-    return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
+/** HEIC, HEIF et AVIF commencent tous par un bloc « ftyp » (le type annoncé par le téléphone n'est pas fiable). */
+async function isHeifFile(file) {
+    const head = new Uint8Array(await file.slice(4, 8).arrayBuffer());
+    return String.fromCharCode(...head) === 'ftyp';
+}
+
+/** Ouvre une photo de n'importe quel format : par le navigateur, sinon par le décodeur HEIC / HEIF. */
+export async function loadPhoto(file) {
+    const url = URL.createObjectURL(file);
+    try {
         const img = new Image();
-        img.onload = () => {
-            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            URL.revokeObjectURL(url);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible')); };
-        img.src = url;
-    });
+        await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url; });
+        return img;
+    } catch {
+        if (!await isHeifFile(file).catch(() => false)) throw new Error('Image illisible');
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+    const heicTo = await loadHeic(); // sans réseau : « Bibliothèque non chargée »
+    try { return await heicTo({ blob: file, type: 'bitmap' }); }
+    catch (error) { throw new Error('Image illisible', { cause: error }); }
+}
+
+/** Photo ouverte par loadPhoto → JPEG réduit, en data URL. */
+export function photoToJpeg(photo, maxSide, quality) {
+    const scale = Math.min(1, maxSide / Math.max(photo.width, photo.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(photo.width * scale));
+    canvas.height = Math.max(1, Math.round(photo.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; // PNG ou WebP transparent : fond blanc, pas noir
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', quality);
+}
+
+/** Réduit une photo (JPEG, 1000 px au plus) pour qu'elle tienne dans le document Firestore. */
+export async function compressImage(file, maxSide = PHOTO_MAX_SIDE, quality = 0.7) {
+    return photoToJpeg(await loadPhoto(file), maxSide, quality);
 }
 
 /** Grande photo par-dessus l'écran (touche ou Échap pour fermer). */

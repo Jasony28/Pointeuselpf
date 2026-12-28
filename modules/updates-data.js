@@ -1,5 +1,13 @@
 export const updatesLog = [
     {
+        version: 'v4.19.3',
+        date: '28 décembre 2026',
+        changes: [
+            "**Photos** : les photos HEIC / HEIF (format par défaut de beaucoup de téléphones) sont maintenant acceptées pour les pleins de carburant, les photos avant / après et les retours clients.",
+            "**Carburant** : la photo est vérifiée dès qu'elle est choisie, et l'appli dit tout de suite si elle ne peut pas être lue.",
+        ]
+    },
+    {
         version: 'v4.19.2',
         date: '22 décembre 2026',
         changes: [

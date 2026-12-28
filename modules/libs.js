@@ -11,6 +11,8 @@ const PDF_URLS = [
 const CHART_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js';
 // Remplissage des fiches de contrôle (le PDF d'origine, ses cases et ses champs)
 const PDF_LIB_URL = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+// Lecture des photos HEIC / HEIF (~3 Mo), sur les téléphones dont le navigateur ne sait pas les ouvrir
+const HEIC_URL = 'https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
 
 const loading = new Map();
 
@@ -41,6 +43,12 @@ export async function loadChart() {
     await loadScript(CHART_URL);
     applyChartDefaults();
     return window.Chart;
+}
+
+/** Décodeur HEIC / HEIF. Renvoie window.HeicTo. */
+export async function loadHeic() {
+    await loadScript(HEIC_URL);
+    return window.HeicTo;
 }
 
 /** pdf-lib (remplir un PDF existant). Renvoie window.PDFLib. */

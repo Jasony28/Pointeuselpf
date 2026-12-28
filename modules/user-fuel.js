@@ -3,7 +3,7 @@
 import { collection, query, where, getDocs, getDoc, doc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 import { db, currentUser, pageContent, showConfirmationModal, showInfoModal, showToast } from "../app.js";
 import { escapeHTML } from './work-profile.js';
-import { compressImage, openPhoto, dayLabel } from './retours-clients.js';
+import { loadPhoto, photoToJpeg, openPhoto, dayLabel } from './retours-clients.js';
 import { PLEINS, PLEINS_PHOTOS, PLATE_MAX, PHOTO_MAX_CHARS, DEFAULT_PLATES, NO_PLATE, plateLabel, parseAmount, normalizePlate, validatePlein, summarize, byNewest, litresLabel, eurosLabel, perLitreLabel } from './pleins.js';
 
 const LAST_PLATE_KEY = 'lastFuelPlate';
@@ -11,8 +11,8 @@ const OTHER_PLATE = '__autre';
 const CAMERA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 
 let pleins = [];
-let photoFile = null;
-let photoUrl = null;
+let photoData = null; // photo choisie, déjà réduite (JPEG en data URL)
+let photoRun = 0;     // numéro du dernier choix de photo : une conversion dépassée est ignorée
 
 const todayKey = () => {
     const d = new Date();
@@ -22,7 +22,7 @@ const todayKey = () => {
 export const toPlein = (d) => ({ id: d.id, ...d.data(), createdMs: d.data().createdAt?.toMillis?.() || Date.now() });
 
 export async function render() {
-    photoFile = null;
+    cleanup();
     let lastPlate = '';
     try { lastPlate = localStorage.getItem(LAST_PLATE_KEY) || ''; } catch { /* stockage indisponible */ }
 
@@ -56,7 +56,7 @@ export async function render() {
                 <div class="field">
                     <span class="field-label">Photo de la pompe ou du ticket</span>
                     <label class="pc-pick" id="fuPick">
-                        ${CAMERA_ICON}<span>Prendre ou choisir une photo</span>
+                        ${CAMERA_ICON}<span id="fuPickText" aria-live="polite">Prendre ou choisir une photo</span>
                         <input id="fuPhoto" type="file" accept="image/*" class="sr-only">
                     </label>
                     <div class="pc-preview" id="fuPreview" hidden>
@@ -96,21 +96,39 @@ export async function render() {
 }
 
 export function cleanup() {
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = null;
-    photoFile = null;
+    photoData = null;
+    photoRun++;
 }
 
-function setPhoto(file) {
-    photoFile = file;
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = file ? URL.createObjectURL(file) : null;
+/** Photo choisie : convertie tout de suite en JPEG réduit, pour montrer l'aperçu et signaler un problème aussitôt. */
+async function setPhoto(file) {
+    const run = ++photoRun;
+    photoData = null;
+    showPhoto(!!file);
+    if (!file) return;
+    let data = null, failure = null;
+    try { data = await photoDataUrl(file); }
+    catch (error) { failure = error; }
+    if (run !== photoRun || !document.getElementById('fuPreview')) return; // autre photo choisie, ou page quittée
+    photoData = data;
+    showPhoto(false);
+    if (!failure) return;
+    console.error("Photo du plein non lue:", failure);
+    showInfoModal("Photo non lue", /Bibliothèque/.test(String(failure.message))
+        ? "Il faut du réseau pour lire ce format de photo. Vérifie la connexion et choisis la photo à nouveau."
+        : "Ce fichier n'a pas pu être lu comme une photo. Reprends la photo, ou envoie une capture d'écran de celle-ci.");
+}
+
+function showPhoto(loading) {
     const preview = document.getElementById('fuPreview');
     if (!preview) return;
-    if (!file) document.getElementById('fuPhoto').value = '';
-    preview.querySelector('img').src = photoUrl || '';
-    preview.hidden = !file;
-    document.getElementById('fuPick').hidden = !!file;
+    if (!photoData && !loading) document.getElementById('fuPhoto').value = '';
+    if (photoData) preview.querySelector('img').src = photoData;
+    else preview.querySelector('img').removeAttribute('src');
+    preview.hidden = !photoData;
+    document.getElementById('fuPick').hidden = !!photoData;
+    document.getElementById('fuPickText').textContent = loading ? 'Préparation de la photo…' : 'Prendre ou choisir une photo';
+    document.getElementById('fuSave').disabled = loading;
 }
 
 /** Liste des plaques : voitures de l'équipe, plaques déjà utilisées, « autre » à taper et « non disponible ». */
@@ -152,9 +170,10 @@ function updatePerLitre() {
 
 /** Photo réduite jusqu'à tenir dans un document Firestore (un ticket doit rester lisible : on part de 1400 px). */
 async function photoDataUrl(file) {
+    const photo = await loadPhoto(file);
     for (const [side, quality] of [[1400, 0.7], [1100, 0.6], [800, 0.5]]) {
-        const dataUrl = await compressImage(file, side, quality);
-        if (dataUrl.length <= PHOTO_MAX_CHARS) return dataUrl;
+        const dataUrl = photoToJpeg(photo, side, quality);
+        if (dataUrl.startsWith('data:image/jpeg') && dataUrl.length <= PHOTO_MAX_CHARS) return dataUrl;
     }
     throw new Error('Photo trop lourde');
 }
@@ -166,16 +185,16 @@ async function save(e) {
         plaque: selectedPlate(),
         litres: document.getElementById('fuLitres').value,
         montant: document.getElementById('fuMontant').value,
-        hasPhoto: !!photoFile,
+        hasPhoto: !!photoData,
     }, todayKey());
     if (checked.error) { showToast(checked.error, 'warning'); return; }
     if (!navigator.onLine) { showInfoModal("Pas de connexion", "Il faut du réseau pour envoyer la photo. Réessaie dès que tu as de la connexion."); return; }
 
+    const photo = photoData;
     const btn = document.getElementById('fuSave');
     btn.disabled = true;
     btn.textContent = 'Envoi…';
     try {
-        const photo = await photoDataUrl(photoFile);
         const ref = doc(collection(db, PLEINS));
         const plein = { ...checked.value, uid: currentUser.uid, userName: currentUser.displayName || '' };
         const batch = writeBatch(db);
@@ -195,10 +214,7 @@ async function save(e) {
         renderList(plein.plaque);
     } catch (error) {
         console.error("Erreur d'enregistrement du plein:", error);
-        const message = /illisible|trop lourde/i.test(String(error?.message))
-            ? "Cette photo ne peut pas être utilisée. Reprends-la et réessaie."
-            : "Le plein n'a pas été enregistré. Vérifie la connexion et réessaie.";
-        showInfoModal("Erreur", message);
+        showInfoModal("Erreur", "Le plein n'a pas été enregistré. Vérifie la connexion et réessaie.");
     } finally {
         if (document.getElementById('fuSave')) { btn.disabled = false; btn.textContent = 'Enregistrer le plein'; }
     }
