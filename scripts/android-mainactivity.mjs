@@ -26,6 +26,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(PointagePlugin.class); // notification et widget du pointage (scripts/android-pointage.mjs)
         super.onCreate(savedInstanceState);
         fitBetweenSystemBars();
         forceFit();

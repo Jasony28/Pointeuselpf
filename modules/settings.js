@@ -3,7 +3,8 @@ import { getAuth, signOut, sendPasswordResetEmail, updateEmail, EmailAuthProvide
 import { doc, updateDoc, collection, query, where, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 import { updatesLog } from "./updates-data.js";
 import { createPdf, pdfHeader, pdfStats, pdfTable, pdfTotal, pdfFinish, pdfText, groupRow, fileStamp, safeName, C } from "./pdf-kit.js";
-import { getPushState, getPrefs, savePrefs, enablePush, disablePush, forgetDeviceOnLogout, showTestNotification } from "./push.js";
+import { getPlatform, getPushState, getPrefs, savePrefs, enablePush, disablePush, forgetDeviceOnLogout, showTestNotification } from "./push.js";
+import { republier, oublierPointage, widgetDisponible } from "./pointage-actif.js";
 
 const auth = getAuth();
 
@@ -348,6 +349,7 @@ function setupEventListeners() {
 
     // --- DÉCONNEXION ---
     document.getElementById('logoutBtnSettings').onclick = async () => {
+        await oublierPointage();
         await forgetDeviceOnLogout(); // les notifications de ce compte ne s'affichent plus sur ce téléphone
         signOut(auth).then(() => window.location.reload()); // rien du compte précédent ne reste en mémoire
     };
@@ -365,10 +367,13 @@ function renderPushPanel() {
         { key: 'planning', label: 'Planning', hint: 'Planning publié, chantier ajouté, retiré ou déplacé' },
         { key: 'conges', label: 'Congés', hint: isAdminUser ? 'Nouvelle demande d\'un employé, réponse à vos demandes' : 'Demande acceptée ou refusée' },
         { key: 'rappels', label: 'Rappels de pointage', hint: '« As-tu oublié de pointer ? » si un pointage dépasse de 30 min le temps prévu' },
+        ...(getPlatform() === 'android' ? [{ key: 'pointage', label: 'Pointage en cours', hint: 'Reste affiché pendant le travail, avec Pause, Reprendre et Terminer' }] : []),
     ];
 
     const messages = {
-        native: "Les notifications ne sont pas encore disponibles dans l'appli Android. Pour les recevoir, utilisez le site installé depuis Chrome.",
+        native: widgetDisponible()
+            ? "Le pointage en cours s'affiche dans les notifications, avec Pause, Reprendre et Terminer. Il existe aussi en widget : appui long sur l'écran d'accueil → Widgets → Pointeuse LPF. Les autres notifications (messages, planning…) ne sont pas encore disponibles dans l'appli Android."
+            : "Les notifications ne sont pas encore disponibles dans l'appli Android. Pour les recevoir, utilisez le site installé depuis Chrome.",
         'ios-install': "Sur iPhone, les notifications marchent seulement si l'appli est sur l'écran d'accueil (iOS 16.4 ou plus récent).",
         unsupported: "Ce navigateur ne permet pas les notifications. Essayez avec Chrome, ou installez l'application.",
         denied: "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur (icône 🔒 à côté de l'adresse), puis revenez ici.",
@@ -418,6 +423,7 @@ function renderPushPanel() {
     document.getElementById('pushDisableBtn')?.addEventListener('click', async (e) => {
         e.currentTarget.disabled = true;
         await disablePush();
+        await oublierPointage();
         showToast("Notifications désactivées sur cet appareil.", 'info');
         renderPushPanel();
     });
@@ -435,6 +441,7 @@ function renderPushPanel() {
         const next = { ...getPrefs(), [box.dataset.pref]: box.checked };
         try {
             await savePrefs(next);
+            if (box.dataset.pref === 'pointage') await republier();
         } catch (error) {
             console.error("Préférences de notification :", error);
             box.checked = !box.checked;

@@ -13,7 +13,8 @@ const LEGACY_TOKEN_KEY = 'pushToken'; // v4.7.0 : clé commune à tous les compt
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 // rappels = « As-tu oublié de pointer ? » (pointage oublié ou qui dépasse la durée prévue de plus de 30 min)
-export const DEFAULT_PREFS = { messages: true, planning: true, conges: true, rappels: true };
+// pointage = notification du pointage en cours avec ses boutons (site installé sur Android, modules/pointage-actif.js)
+export const DEFAULT_PREFS = { messages: true, planning: true, conges: true, rappels: true, pointage: true };
 
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;

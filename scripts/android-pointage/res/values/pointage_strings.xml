@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pointage_widget_nom">Pointage en cours</string>
+    <string name="pointage_widget_description">Chrono du pointage avec Pause, Reprendre et Terminer</string>
+</resources>

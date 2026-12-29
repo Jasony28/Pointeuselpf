@@ -1,7 +1,7 @@
 import { updatesLog } from './modules/updates-data.js';
 import { installNativeFileSaving } from './modules/native-files.js';
 
-const APP_VERSION = 'v4.20.0';
+const APP_VERSION = 'v4.21.0';
 
 // Appli Android / iPhone : PDF et CSV proposés dans le menu « Partager » du téléphone
 installNativeFileSaving();
@@ -720,13 +720,13 @@ const NOTIFICATION_PAGES = ['user-chat', 'user-dashboard', 'user-leave', 'admin-
 const startLink = Object.fromEntries(new URLSearchParams(location.search));
 if (startLink.page) history.replaceState(null, '', location.pathname);
 
-function openFromNotification({ page, chat } = {}) {
+function openFromNotification({ page, chat, action } = {}) {
     if (!NOTIFICATION_PAGES.includes(page)) return false;
     if (page.startsWith('admin-')) {
         if (!isAdmin) return false;
         if (isMasqueradingAsUser) { isMasqueradingAsUser = false; setupNavigation(); }
     }
-    navigateTo(page, chat ? { chatId: chat } : {});
+    navigateTo(page, { ...(chat && { chatId: chat }), ...(action === 'terminer' && { action }) });
     return true;
 }
 
@@ -1016,6 +1016,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                             // Notifications : le jeton de cet appareil est relu (réécrit seulement s'il a changé), puis proposition de les activer
                             import('./modules/push.js').then(m => { m.refreshPushToken(); setTimeout(() => m.maybeAskForPush(), 2500); }).catch(() => {});
+                            import('./modules/pointage-actif.js').then(m => m.surveillerPointage()).catch(() => {});
                             if (fromCache) refreshProfile(userRef, userData);
                             else {
                                 checkPersonalNotifications(userRef, userData).catch(console.error);
@@ -1035,6 +1036,7 @@ document.addEventListener('DOMContentLoaded', () => {
             isAdmin = false;
             isMasqueradingAsUser = false;
             isShowingAllHours = false;
+            import('./modules/pointage-actif.js').then(m => m.oublierPointage()).catch(() => {});
             authContainer.style.display = 'block';
             showAuthForm('login-form');
         }

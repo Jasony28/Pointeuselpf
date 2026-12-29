@@ -11,6 +11,7 @@ import { getUnreadRetours } from './retours-clients.js';
 import { photoFieldHTML, bindPhotoField, uploadPointagePhoto } from './photos-chantier.js';
 import { ficheConfig, ficheId, jourLocal, sortieBloquee, resume, MODELES } from './fiches-controle.js';
 import { noterArrivee, suivreFiche, reprendreFiche } from './fiches-store.js';
+import { publierPointage, recupererActions } from './pointage-actif.js';
 
 
 let timerInterval = null;
@@ -30,9 +31,18 @@ export function cleanup() {
     clearInterval(timerInterval);
     clearInterval(returnTripTimer);
     arreterSuiviFiche();
+    window.removeEventListener('pointage-modifie', onPointageModifie);
 }
 
-export async function render() {
+// Pause, reprise ou fin faite depuis la notification ou le widget pendant que cet écran est ouvert
+async function onPointageModifie({ detail }) {
+    try {
+        if (detail.modifie) await checkForOpenPointage();
+        if (detail.terminer) await demanderArret();
+    } catch (error) { console.error("Pointage non relu :", error); }
+}
+
+export async function render(params = {}) {
     if (unreadListener) {
         unreadListener();
         unreadListener = null;
@@ -139,7 +149,9 @@ export async function render() {
         if (!currentUser) return; // déconnecté entre-temps (session refusée)
         try {
             await cacheDataForModals();
-            await checkForOpenPointage();
+            const terminer = await checkForOpenPointage() || params.action === 'terminer';
+            window.addEventListener('pointage-modifie', onPointageModifie);
+            if (terminer) demanderArret();
             loadProfileReminder();
             loadRetoursBanner();
             initUnreadMessagesListener();
@@ -160,7 +172,9 @@ async function cacheDataForModals() {
     scheduleReturnTrips();
 }
 
+// Renvoie true si « Terminer » a été touché dans la notification ou le widget (l'arrêt se finit dans l'appli)
 async function checkForOpenPointage() {
+    const { terminer } = await recupererActions();
     const q = query(collection(db, "pointages"), where("uid", "==", currentUser.uid), where("endTime", "==", null), limit(1));
     const snapshot = await getDocs(q);
     if (!snapshot.empty) {
@@ -173,9 +187,38 @@ async function checkForOpenPointage() {
         localStorage.removeItem('activePointage');
     }
     initLiveTracker();
+    return terminer;
+}
+
+function arreter() {
+    // La personne désignée valide d'abord la fiche de contrôle (les collègues ne sont pas bloqués)
+    if (sortieBloquee(ficheActuelle, currentUser.uid)) {
+        vibrate(60);
+        document.getElementById('ficheBloqueeModal')?.classList.remove('hidden');
+        return;
+    }
+    openStopModal();
+}
+
+const pointageActif = () => JSON.parse(localStorage.getItem('activePointage') || 'null');
+const chantierAvecFiche = (active) => !!ficheConfig(chantiersCache.find(c => c.id === active?.chantierId));
+
+// « Terminer » touché hors de l'appli : même fenêtre que le bouton Arrêter, une fois la fiche du jour lue
+async function demanderArret() {
+    for (let i = 0; i < 20 && chantierAvecFiche(pointageActif()) && !ficheActuelle?.responsableUid; i++) await new Promise(r => setTimeout(r, 200));
+    if (pointageActif() && document.getElementById('stopBtn')) arreter();
+}
+
+// Notification et widget : « Terminer » n'agit sans ouvrir l'appli que si aucune fiche de contrôle n'attend
+function publierSurTelephone() {
+    const active = pointageActif();
+    const mien = active?.uid === currentUser?.uid ? active : null;
+    const ficheOk = !chantierAvecFiche(mien) || (!!ficheActuelle?.responsableUid && !sortieBloquee(ficheActuelle, currentUser.uid));
+    publierPointage(mien, ficheOk);
 }
 
 function initLiveTracker() {
+    publierSurTelephone();
     const container = document.getElementById('live-tracker-container');
     if (!container) return;
     const activePointage = JSON.parse(localStorage.getItem('activePointage'));
@@ -214,15 +257,7 @@ function initLiveTracker() {
         clearInterval(timerInterval);
         if (!isPaused) timerInterval = setInterval(updateTimerUI, 1000);
         document.getElementById('pauseResumeBtn').onclick = isPaused ? resumePointage : pausePointage;
-        document.getElementById('stopBtn').onclick = () => {
-            // La personne désignée valide d'abord la fiche de contrôle (les collègues ne sont pas bloqués)
-            if (sortieBloquee(ficheActuelle, currentUser.uid)) {
-                vibrate(60);
-                document.getElementById('ficheBloqueeModal').classList.remove('hidden');
-                return;
-            }
-            openStopModal();
-        };
+        document.getElementById('stopBtn').onclick = arreter;
     } else {
         if (document.getElementById('breadcrumb-page')?.textContent === 'Planning') document.title = 'Planning · Pointeuse LPF';
         const hour = new Date().getHours();
@@ -285,6 +320,7 @@ const FICHE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const OK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
 function renderFicheCard() {
+    publierSurTelephone();
     const box = document.getElementById('fiche-controle-card');
     if (!box) return;
     const f = ficheActuelle;

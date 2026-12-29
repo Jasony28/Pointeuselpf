@@ -4,7 +4,8 @@ L'appli Android est **compilée automatiquement par GitHub** : pas besoin d'ordi
 avec Android Studio. Elle affiche le site en ligne (`https://jasony28.github.io/Pointeuselpf/`) :
 **chaque mise à jour du site arrive dans l'appli sans republier sur le Play Store.**
 
-On ne recompile que si le nom, l'icône ou l'écran de démarrage changent.
+On ne recompile que si le nom, l'icône, l'écran de démarrage, ou la notification / le widget du pointage
+(`scripts/android-pointage/`) changent.
 
 Tout ce qu'il faut pour la fiche Play Store est déjà dans le dépôt :
 
@@ -140,6 +141,14 @@ Position : **non collectée** (les kilomètres viennent de l'adresse des chantie
 2. Quand tout va bien : **Test fermé** (ou **Production** si ton compte le permet), même `.aab`.
 3. Pour une nouvelle version de l'appli Android (nouvelle icône…) : relance l'étape 3
    (le numéro de version augmente tout seul) et envoie le nouveau `.aab`.
+
+## Notification et widget du pointage
+
+- Dès qu'un pointage démarre, il s'affiche dans les notifications avec le chrono, **Pause / Reprendre** et **Terminer**.
+  Au premier pointage, le téléphone demande l'autorisation d'afficher des notifications : accepter.
+- Widget : appui long sur l'écran d'accueil → **Widgets** → **Pointeuse LPF** → le glisser sur l'écran.
+- Sans réseau, l'heure de l'appui est gardée et envoyée dès le retour du réseau.
+- Il faut la version de l'appli compilée à partir de la v4.21.0 : les applis déjà installées doivent être mises à jour.
 
 ## À savoir
 

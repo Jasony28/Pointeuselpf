@@ -1,10 +1,11 @@
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/6.5.4/workbox-sw.js');
+importScripts('modules/pointage-actions.js'); // pointage en cours : règles et envoi des boutons de la notification
 
 const { precaching, routing, strategies, core } = workbox;
 core.setCacheNameDetails({ prefix: 'pointeuse-lpf-cache' });
 
 // Version synchronisée avec app.js
-const APP_VERSION = 'v4.20.0'; // <--- CHANGEMENT ICI
+const APP_VERSION = 'v4.21.0'; // <--- CHANGEMENT ICI
 
 precaching.precacheAndRoute([
     { url: './', revision: APP_VERSION },
@@ -25,6 +26,8 @@ precaching.precacheAndRoute([
     { url: 'modules/native-files.js', revision: APP_VERSION },
     { url: 'modules/settings.js', revision: APP_VERSION },
     { url: 'modules/push.js', revision: APP_VERSION },
+    { url: 'modules/pointage-actions.js', revision: APP_VERSION },
+    { url: 'modules/pointage-actif.js', revision: APP_VERSION },
     { url: 'modules/chantiers.js', revision: APP_VERSION },
     { url: 'modules/work-profile.js', revision: APP_VERSION },
 
@@ -180,26 +183,74 @@ self.addEventListener('push', (event) => {
     })());
 });
 
+// --- POINTAGE EN COURS : boutons Pause / Reprendre / Terminer de la notification (modules/pointage-actions.js) ---
+async function actionPointage(action) {
+    const at = new Date().toISOString();
+    const type = action === 'confirmer' ? 'terminer' : action;
+    const etat = await PointageActions.modifier(e => {
+        if (!e?.base) return e;
+        if (action === 'terminer') return { ...e, confirmer: true };   // un appui par erreur ne termine rien
+        if (action === 'annuler') return { ...e, confirmer: false };
+        return { ...e, confirmer: false, modifie: true, actions: [...e.actions, { type, at }] };
+    });
+    await PointageActions.afficher(self.registration, etat);
+    if (!etat?.base || action === 'terminer' || action === 'annuler') return;
+    await envoyerPointage();
+    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    windows.forEach(w => w.postMessage({ type: 'POINTAGE_MODIFIE' }));
+}
+
+// Un seul envoi à la fois. Sans réseau : le téléphone relance l'événement « sync » dès qu'il revient,
+// et l'appli reprend aussi les actions en attente à sa prochaine ouverture.
+let envoiPointage = Promise.resolve();
+async function envoyerEtAfficher() {
+    const etat = await PointageActions.envoyer();
+    if (etat?.base) await PointageActions.afficher(self.registration, etat); // ex. : clôturé par l'admin entre-temps
+}
+function envoyerPointage() {
+    envoiPointage = envoiPointage.then(envoyerEtAfficher).catch(async (error) => {
+        console.warn('Pointage en attente :', error);
+        try { await self.registration.sync?.register('pointage'); } catch { /* repris à l'ouverture de l'appli */ }
+    });
+    return envoiPointage;
+}
+
+self.addEventListener('sync', (event) => {
+    if (event.tag === 'pointage') event.waitUntil(envoyerEtAfficher()); // échec : le navigateur réessaie plus tard
+});
+
 // Toucher la notification : ouvre le bon écran (appli déjà ouverte → elle y va, sinon elle démarre dessus)
 self.addEventListener('notificationclick', (event) => {
-    event.notification.close();
     const { page = '', chat = '' } = event.notification.data || {};
+    const pointage = event.notification.tag === PointageActions.TAG;
+    if (pointage && event.action && event.action !== 'terminer') { event.waitUntil(actionPointage(event.action)); return; }
+    if (!pointage) event.notification.close();
+    event.waitUntil((async () => {
+        if (event.action === 'terminer' && pointage) {
+            // Fiche de contrôle à valider d'abord : on ouvre l'appli sur la fin du pointage
+            if ((await PointageActions.lire())?.direct) return actionPointage('terminer');
+            return ouvrirAppli(page, chat, 'terminer');
+        }
+        return ouvrirAppli(page, chat);
+    })());
+});
+
+async function ouvrirAppli(page, chat, action = '') {
     const params = new URLSearchParams();
     if (page) params.set('page', page);
     if (chat) params.set('chat', chat);
+    if (action) params.set('action', action);
     const url = new URL(`./${params.toString() ? `?${params}` : ''}`, self.registration.scope).href;
 
-    event.waitUntil((async () => {
-        const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-        const open = windows.find(w => new URL(w.url).origin === self.location.origin);
-        if (open) {
-            await open.focus();
-            if (page) open.postMessage({ type: 'OPEN_PAGE', page, chat });
-            return;
-        }
-        await clients.openWindow(url);
-    })());
-});
+    const windows = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = windows.find(w => new URL(w.url).origin === self.location.origin);
+    if (open) {
+        await open.focus();
+        if (page) open.postMessage({ type: 'OPEN_PAGE', page, chat, action });
+        return;
+    }
+    await clients.openWindow(url);
+}
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(clients.claim());

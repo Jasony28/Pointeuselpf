@@ -1,5 +1,14 @@
 export const updatesLog = [
     {
+        version: 'v4.21.0',
+        date: '29 décembre 2026',
+        changes: [
+            "**Pointage en cours dans les notifications** (Android) : mettez en pause, reprenez ou terminez votre pointage sans ouvrir l'appli. Sans réseau, l'heure de l'appui est gardée et envoyée plus tard. Il faut avoir activé les notifications dans Paramètres.",
+            "**Widget pour l'écran d'accueil** : avec la nouvelle version de l'appli Android, le chrono et les boutons sont directement sur l'écran d'accueil.",
+            "Si vous devez d'abord remplir la fiche de contrôle du chantier, « Terminer » ouvre l'appli.",
+        ]
+    },
+    {
         version: 'v4.20.0',
         date: '28 décembre 2026',
         changes: [
