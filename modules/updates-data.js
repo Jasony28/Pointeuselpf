@@ -1,5 +1,16 @@
 export const updatesLog = [
     {
+        version: 'v4.22.0',
+        date: '29 décembre 2026',
+        changes: [
+            "**Deux nouvelles fiches de contrôle** : M1 · Maisons et appartements privés, et C1 · Fin de chantier (15 points chacune).",
+            "**Gîtes** : dans la fiche G1, deux champs « Objets oubliés » et « Dégâts constatés ». Ils sont ajoutés aux observations de la fiche. « Dégâts constatés » existe aussi dans M1 et C1.",
+            "**Photos dans les fiches** : jusqu'à 6 photos, visibles par l'équipe et l'admin. Elles ne partent pas au client et sont gardées 6 mois.",
+            "**Correction** : le PDF d'une fiche avec de longues observations (plus de 240 caractères) ne se créait pas.",
+            "**Admin** : une alerte indique les chantiers sans fiche, « Classer les chantiers » propose un modèle quand il peut le deviner, et un nouveau chantier demande de choisir sa fiche.",
+        ]
+    },
+    {
         version: 'v4.21.0',
         date: '29 décembre 2026',
         changes: [

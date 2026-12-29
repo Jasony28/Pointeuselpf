@@ -339,6 +339,7 @@ function chipsHTML(chantier) {
     else if (chantier.timeWindowEnd) chips.push(`<span class="cchip is-window">Fini avant ${escapeHTML(chantier.timeWindowEnd)}</span>`);
     if (chantier.isHideable) chips.push(`<span class="cchip is-hidden">Hors forfait</span>`);
     const fiche = ficheConfig(chantier);
+    if (!fiche && chantier.status !== 'archived') chips.push(`<span class="cchip is-warning" title="L'équipe ne remplit rien sur ce chantier">Sans fiche</span>`);
     if (fiche) chips.push(`<span class="cchip is-window" title="Fiche de contrôle remplie à chaque passage">Fiche ${fiche.modele} · ${escapeHTML(MODELES[fiche.modele].court)}</span>`);
     if (chantier.source === 'lpf' || chantier.lpfGiteId) chips.push(`<span class="cchip" title="Fiche remplie automatiquement depuis Les Petites Fées">🧚 Petites Fées</span>`);
     if (chantier.address && !chantier.coordinates?.lat) chips.push(`<span class="cchip is-warning" title="L'adresse n'a pas été localisée : itinéraire et kilomètres impossibles">GPS manquant</span>`);
@@ -454,8 +455,9 @@ function readFormValues() {
     };
 }
 
-// --- Fiche de contrôle du chantier (modèle A1 / A2 / B1, zone, lignes hors prestation) ---
+// --- Fiche de contrôle du chantier (modèle, zone, lignes hors prestation) ---
 let ficheModele = null;
+let ficheChoisie = false; // nouveau chantier : il faut choisir un modèle, ou « Pas de fiche »
 function readFiche() {
     if (!ficheModele) return null;
     return ficheConfig({ ficheControle: {
@@ -466,7 +468,7 @@ function readFiche() {
 }
 function renderFiche(cfg) {
     ficheModele = cfg?.modele || null;
-    document.querySelectorAll('[data-fiche-modele]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.ficheModele || null) === ficheModele)));
+    document.querySelectorAll('[data-fiche-modele]').forEach(b => b.setAttribute('aria-pressed', String(ficheChoisie && (b.dataset.ficheModele || null) === ficheModele)));
     document.getElementById('formFicheDetails').hidden = !ficheModele;
     document.getElementById('formFicheSuggestion').textContent = '';
     if (!ficheModele) return;
@@ -478,6 +480,7 @@ function renderFiche(cfg) {
 function suggestFiche(preset) {
     const code = MODELE_SUGGERE[preset];
     if (ficheModele || !code) return;
+    if (!editingChantier && !ficheChoisie) { ficheChoisie = true; renderFiche({ modele: code, zone: document.getElementById('formFicheZone').value }); return; }
     document.getElementById('formFicheSuggestion').textContent = `Suggestion pour « ${preset} » : ${MODELES[code].titre}. Touchez-la pour l'activer.`;
 }
 
@@ -525,6 +528,7 @@ function openChantierForm(chantier = null) {
         document.getElementById('formTeamSize').value = chantier.teamSize || '';
     }
     renderNeeds(chantier?.skillNeeds || {});
+    ficheChoisie = !!chantier;
     renderFiche(ficheConfig(chantier));
 
     updateGeoStatus();
@@ -564,6 +568,12 @@ async function saveChantier(e) {
     if (values.email && !isValidEmail(values.email)) {
         showInfoModal("Attention", "L'adresse e-mail n'est pas valide (ex : client@gmail.com).");
         document.getElementById('formEmail').focus();
+        return;
+    }
+
+    if (!ficheChoisie) {
+        showInfoModal("Attention", "Choisissez la fiche de contrôle de ce chantier (ou « Pas de fiche »).");
+        document.getElementById('formFicheModeles').scrollIntoView({ block: 'center' });
         return;
     }
 
@@ -829,6 +839,7 @@ function setupEventListeners() {
         const code = btn.dataset.ficheModele || null;
         const garder = code && code === ficheModele;
         if (garder) return;
+        ficheChoisie = true;
         // Changer de modèle : les lignes ne sont plus les mêmes, la zone est gardée
         renderFiche(code ? { modele: code, zone: document.getElementById('formFicheZone').value, horsPrestation: [] } : null);
     });

@@ -1,9 +1,10 @@
 // Page admin « Fiches de contrôle » : les fiches du jour, puis chaque chantier → toutes ses fiches, en détail.
 import { collection, query, where, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
-import { db, pageContent, navigateTo, showInfoModal, showToast } from "../app.js";
+import { db, pageContent, navigateTo, showInfoModal, showConfirmationModal, showToast } from "../app.js";
 import { getActiveChantiers } from "./data-service.js";
-import { MODELES, LIBELLES, PAGE, caseRect, ficheConfig, reponsesCompletes, resume, etat, champsTexte, dateFr, jourLocal } from "./fiches-controle.js";
+import { MODELES, LIBELLES, PAGE, caseRect, ficheConfig, modeleSuggere, reponsesCompletes, resume, etat, champsTexte, dateFr, jourLocal } from "./fiches-controle.js";
 import { fichesDuJour, fichesDuChantier, fichesDepuis, telechargerPdf } from "./fiches-store.js";
+import { fichePhotosHTML, handlePhotoChipClick } from "./photos-chantier.js";
 import { escapeHTML } from "./work-profile.js";
 
 const JOURS_RESUME = 60;
@@ -65,7 +66,10 @@ async function renderListe() {
             <h2 class="text-2xl font-bold">Fiches de contrôle</h2>
             <p class="fc-sub">Remplies sur place à chaque passage, à tour de rôle. Chaque fiche validée part automatiquement au client en PDF avec le mail « Nettoyage effectué » du soir.</p>
         </div>
-        <button type="button" class="btn btn-primary" id="goClasser">Classer les chantiers (A1, A2, B1, G1)</button>
+        ${sansFiche ? `<div class="fc-card is-todo"><p class="fc-title">${sansFiche} chantier${sansFiche > 1 ? 's' : ''} sans fiche de contrôle</p>
+            <p class="fc-sub">L'équipe n'y remplit rien pour l'instant. Choisissez un modèle pour chacun.</p>
+            <button type="button" class="btn btn-primary" id="goSansFiche">Choisir les fiches</button></div>` : ''}
+        <button type="button" class="btn ${sansFiche ? 'btn-secondary' : 'btn-primary'}" id="goClasser">Classer les chantiers</button>
 
         <section class="space-y-3">
             <h3 class="kpi-label">Aujourd'hui · ${esc(jourLong(today))}</h3>
@@ -95,7 +99,9 @@ async function renderListe() {
 
     pageContent.querySelectorAll('[data-chantier]').forEach(b => b.onclick = () => navigateTo('admin-fiches', { chantierId: b.dataset.chantier }));
     document.getElementById('goChantiers').onclick = () => navigateTo('admin-chantiers');
-    document.getElementById('goClasser').onclick = () => navigateTo('admin-fiches', { vue: 'classer' });
+    document.getElementById('goClasser').onclick = () => { classerFiltre = 'tous'; navigateTo('admin-fiches', { vue: 'classer' }); };
+    const sans = document.getElementById('goSansFiche');
+    if (sans) sans.onclick = () => { classerFiltre = 'aucune'; navigateTo('admin-fiches', { vue: 'classer' }); };
 }
 
 /* ---------- Classer les chantiers : un modèle par chantier, en un toucher ---------- */
@@ -117,11 +123,12 @@ async function renderClasser() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <input type="search" id="classerRecherche" placeholder="Rechercher un chantier…" autocomplete="off" value="${esc(classerTexte)}">
             </div>
-            <div class="segmented" role="group" aria-label="Filtre">
-                ${[['tous', 'Tous'], ['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['aucune', 'Sans fiche']].map(([v, l]) =>
+            <div class="segmented" style="flex-wrap:wrap" role="group" aria-label="Filtre">
+                ${[['tous', 'Tous'], ...Object.keys(MODELES).map(c => [c, c]), ['aucune', 'Sans fiche']].map(([v, l]) =>
                     `<button type="button" data-filtre="${v}" class="${classerFiltre === v ? 'is-active' : ''}" aria-pressed="${classerFiltre === v}">${l}</button>`).join('')}
             </div>
         </div>
+        <div id="classerPropositions"></div>
         <div class="fc-count" id="classerCompte" style="flex-wrap:wrap"></div>
         <div class="fc-list" id="classerListe"></div>
     </div>`;
@@ -145,14 +152,43 @@ function dessinerClasser() {
         return !t || String(c.name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(t);
     });
     const compte = (code) => classerChantiers.filter(c => (ficheConfig(c)?.modele || 'aucune') === code).length;
-    document.getElementById('classerCompte').innerHTML = `<span><b>${visibles.length}</b> chantier${visibles.length > 1 ? 's' : ''}</span><span class="fc-sub">A1 : ${compte('A1')} · A2 : ${compte('A2')} · B1 : ${compte('B1')} · sans fiche : ${compte('aucune')}</span>`;
+    document.getElementById('classerCompte').innerHTML = `<span><b>${visibles.length}</b> chantier${visibles.length > 1 ? 's' : ''}</span><span class="fc-sub">${Object.keys(MODELES).map(m => `${m} : ${compte(m)}`).join(' · ')} · sans fiche : ${compte('aucune')}</span>`;
+    dessinerPropositions();
     liste.innerHTML = visibles.length ? visibles.map(c => {
         const actuel = ficheConfig(c)?.modele || '';
-        return `<div class="fc-row" style="cursor:default"><div><b>${esc(c.name)}</b><small>${esc(c.address || 'Adresse non renseignée')}</small></div>
+        const propose = actuel ? null : modeleSuggere(c);
+        return `<div class="fc-row" style="cursor:default"><div><b>${esc(c.name)}</b><small>${esc(c.address || 'Adresse non renseignée')}${propose ? ` · proposition : ${propose}` : ''}</small></div>
             <div class="wp-chips" role="group" aria-label="Fiche de ${esc(c.name)}">${[...Object.keys(MODELES), ''].map(code =>
                 `<button type="button" class="wp-chip" data-classer="${esc(c.id)}" data-modele="${code}" aria-pressed="${actuel === code}" title="${code ? esc(MODELES[code].titre) : 'Pas de fiche de contrôle'}">${code || 'Aucune'}</button>`).join('')}</div></div>`;
     }).join('') : `<p class="fc-sub">Aucun chantier ne correspond.</p>`;
     liste.querySelectorAll('[data-classer]').forEach(b => b.onclick = () => classer(b.dataset.classer, b.dataset.modele || null, b));
+}
+
+// Chantiers sans fiche dont on devine le modèle : appliqués en une fois, après confirmation de la liste
+const propositions = () => classerChantiers.filter(c => !ficheConfig(c)).map(c => ({ c, modele: modeleSuggere(c) })).filter(p => p.modele);
+function dessinerPropositions() {
+    const box = document.getElementById('classerPropositions');
+    const n = propositions().length;
+    box.innerHTML = n ? `<div class="fc-card is-info"><p class="fc-sub">D'après leur nom ou leur origine (Petites Fées), une fiche est proposée pour <b>${n} chantier${n > 1 ? 's' : ''}</b> sans fiche.</p>
+        <button type="button" class="btn btn-secondary" id="appliquerPropositions">Voir et appliquer</button></div>` : '';
+    if (n) document.getElementById('appliquerPropositions').onclick = appliquerPropositions;
+}
+async function appliquerPropositions() {
+    const liste = propositions();
+    const ok = await showConfirmationModal('Appliquer ces fiches ?', liste.map(p => `${p.c.name} : ${p.modele}`).join(' · '));
+    if (!ok) return;
+    let faits = 0;
+    const resultats = await Promise.allSettled(liste.map(({ c, modele }) => {
+        const valeur = { modele, zone: '', horsPrestation: [] };
+        return updateDoc(doc(db, 'chantiers', c.id), { ficheControle: valeur }).then(() => { c.ficheControle = valeur; faits++; });
+    }));
+    getActiveChantiers(true).catch(() => {});
+    dessinerClasser();
+    const rates = resultats.filter(r => r.status === 'rejected');
+    if (rates.length) {
+        console.error('Propositions de fiches :', rates[0].reason);
+        showInfoModal('Erreur', `${rates.length} chantier(s) n'ont pas pu être enregistrés. Vérifiez la connexion et réessayez.`);
+    } else showToast(`${faits} chantier${faits > 1 ? 's' : ''} classé${faits > 1 ? 's' : ''}.`, 'success');
 }
 
 async function classer(chantierId, modele, bouton) {
@@ -209,6 +245,7 @@ async function renderChantier(chantierId) {
         box.hidden = !box.hidden;
         b.textContent = box.hidden ? 'Voir la fiche' : 'Masquer la fiche';
     });
+    pageContent.querySelectorAll('[data-photo-url]').forEach(b => b.onclick = handlePhotoChipClick);
     pageContent.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => {
         b.disabled = true;
         const label = b.textContent;
@@ -237,6 +274,7 @@ function ficheDetailHTML(f, i) {
         </div>
         ${validee ? `<ul class="fc-points" style="list-style:none;margin:0;padding:0">${points}</ul>
         ${f.observations ? `<p class="fc-obs${r.R ? ' is-warn' : ''}"><b>Observations :</b> ${esc(f.observations)}</p>` : ''}
+        ${fichePhotosHTML(f.photos)}
         ${f.personnePrevenue || f.aCorrigerAvant ? `<p class="fc-sub">${f.personnePrevenue ? `Personne prévenue : <b>${esc(f.personnePrevenue)}</b>` : ''}${f.personnePrevenue && f.aCorrigerAvant ? ' · ' : ''}${f.aCorrigerAvant ? `À corriger avant le <b>${dateFr(f.aCorrigerAvant)}</b>` : ''}</p>` : ''}
         <div class="fc-actions"><button type="button" class="btn btn-secondary" data-apercu="${i}">Voir la fiche</button><button type="button" class="btn btn-secondary" data-pdf="${i}">Télécharger le PDF</button></div>
         <div id="apercu-${i}" hidden></div>` : ''}

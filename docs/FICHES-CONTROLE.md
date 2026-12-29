@@ -6,7 +6,8 @@ de l'équipe la remplit sur place, à tour de rôle ; elle part au client avec l
 ## Côté pointeuse (fait)
 
 - **Réglage** : Admin → Chantiers → modifier → bloc « Fiche de contrôle » : modèle **A1** (autres locaux
-  professionnels), **A2** (espaces communs) ou **B1** (bureaux), zone écrite sur la fiche, lignes hors prestation
+  professionnels), **A2** (espaces communs), **B1** (bureaux), **G1** (gîtes), **M1** (maisons privées) ou
+  **C1** (fin de chantier), zone écrite sur la fiche, lignes hors prestation
   (cochées S.O. d'office). Enregistré dans `chantiers/{id}.ficheControle = { modele, zone, horsPrestation }`.
   Le « Type de lieu » du chantier propose un modèle (Bureau → B1), mais le choix reste à l'admin : rien dans la
   pointeuse ne dit de façon sûre si un lieu est un bureau, des espaces communs ou une boutique.
@@ -18,9 +19,16 @@ de l'équipe la remplit sur place, à tour de rôle ; elle part au client avec l
   Les collègues ne sont pas bloqués. Hors ligne, la fiche est gardée et envoyée au retour du réseau.
 - **Admin** : page « Fiches de contrôle » (fiches du jour, puis chaque chantier avec toutes ses fiches en
   détail, aperçu et PDF) ; résumé et alertes « Point à revoir » sur le tableau de bord.
-- **PDF** : `assets/fiches/{A1,A2,B1}.pdf` sont les PDF d'origine. `remplirPdf()` (modules/fiches-controle.js,
+- **PDF** : `assets/fiches/{A1,A2,B1}.pdf` sont les PDF d'origine ; M1 et C1 sont créés depuis G1 par
+  `python3 scripts/fiches-pdf.py M1 C1` (à relancer si leurs textes changent). `remplirPdf()` (modules/fiches-controle.js,
   sans dépendance Firebase) remplit leurs champs avec pdf-lib puis les aplatit : le client reçoit exactement la
   fiche d'origine, cochée.
+- **Objets oubliés / dégâts** (G1, M1, C1) : ajoutés au début de `observations` à la validation, donc présents dans le PDF.
+- **Photos** : `photos [{ url, path, at }]`, 6 au plus, ajoutées avant la validation, gardées 6 mois. Pas dans le PDF.
+- **Ne jamais changer l'ordre ni le sens des points d'un modèle** : les réponses sont gardées par numéro, les anciennes
+  fiches changeraient de sens. Créer un nouveau modèle à la place.
+- **Nouveau modèle** : publier les règles Firestore (sinon la fiche n'est pas créée) et recopier
+  `modules/fiches-controle.js` et les PDF dans l'appli Les Petites Fées (sinon elle ne connaît pas le modèle).
 - **Règles Firestore** : bloc 14 de `docs/firestore.rules`, à publier dans la console Firebase.
 
 ### Document `fichesControle/{chantierId}_{AAAA-MM-JJ}`

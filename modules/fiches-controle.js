@@ -74,7 +74,45 @@ export const MODELES = {
             ['Poubelles et tri', 'Poubelles vidées, nettoyées, sacs remplacés ; consignes de tri respectées.'],
             ['Extérieur et terrasse', 'Terrasse, mobilier de jardin et barbecue propres si compris dans la prestation.'],
             ['Contrôle final et fermeture', 'Odeur, chauffage, lumières, fenêtres et portes vérifiés ; dégâts ou objets oubliés signalés.'],
-        ], champs: { ...HAUT, ...BAS_15 } },
+        ], champs: { ...HAUT, ...BAS_15 }, signalements: true },
+    M1: { code: 'M1', titre: 'M1 · Maisons et appartements privés', court: 'Maisons et appartements privés',
+        intro: 'Fiche pour le ménage régulier chez un particulier. Respecter les habitudes de la maison et les effets personnels.',
+        points: [
+            ['Entrée et accès', 'Porte, poignée, seuil et paillasson propres ; chaussures et affaires rangées.'],
+            ['Sols', 'Aspiration et lavage adaptés au revêtement ; coins et dessous accessibles faits.'],
+            ['Séjour et salle à manger', 'Tables, chaises, canapés et meubles propres ; coussins remis en place.'],
+            ['Poussières', 'Meubles, étagères, rebords, plinthes et lampes accessibles dépoussiérés.'],
+            ['Chambres', 'Lits faits ou draps changés si prévu ; surfaces et sols propres.'],
+            ['Linge et repassage', 'Linge lavé, repassé, plié ou rangé selon la demande.'],
+            ['Cuisine', 'Plans de travail, évier, plaques, hotte et façades de meubles propres.'],
+            ['Électroménager', 'Extérieur des appareils propre ; intérieur du four ou du frigo si prévu.'],
+            ['Salle de bain', 'Douche ou baignoire, lavabo, miroir et robinetterie propres, sans calcaire.'],
+            ['WC', 'Cuvette, abattant, chasse et sol propres ; papier en place.'],
+            ['Points de contact', 'Poignées, interrupteurs et rampes nettoyés.'],
+            ['Vitres et miroirs', 'Traces visibles retirées si la prestation est prévue.'],
+            ['Poubelles et tri', 'Poubelles vidées, sacs remplacés ; consignes de tri respectées.'],
+            ['Objets fragiles', 'Objets remis à leur place ; toute casse ou tout dégât signalé.'],
+            ['Contrôle final et fermeture', 'Lumières, fenêtres, portes et alarme vérifiées ; clés remises selon la consigne.'],
+        ], champs: { ...HAUT, ...BAS_15 }, signalements: true },
+    C1: { code: 'C1', titre: 'C1 · Fin de chantier', court: 'Fin de chantier',
+        intro: 'Fiche pour le nettoyage après travaux ou la remise en état. Noter les dégâts déjà présents avant de commencer.',
+        points: [
+            ['État des lieux', 'Griffes, casse et défauts déjà présents notés avant de commencer.'],
+            ['Déchets et gravats', 'Restes de chantier, emballages et protections évacués selon la consigne.'],
+            ['Poussière fine', 'Murs, plafonds et surfaces hautes accessibles dépoussiérés.'],
+            ['Traces de chantier', 'Peinture, colle, silicone, ciment et étiquettes retirés sans abîmer le support.'],
+            ['Vitres', 'Vitres propres des deux côtés si accessibles ; sans trace ni autocollant.'],
+            ['Châssis et rebords', 'Châssis, rails, joints et appuis de fenêtre nettoyés.'],
+            ['Portes et plinthes', 'Portes, encadrements, poignées et plinthes propres.'],
+            ['Prises et interrupteurs', 'Prises, interrupteurs et luminaires accessibles essuyés à sec.'],
+            ['Radiateurs et aérations', 'Radiateurs, grilles et bouches accessibles dépoussiérés.'],
+            ['Placards et rangements', 'Intérieur, extérieur, tiroirs et étagères propres.'],
+            ['Cuisine', 'Meubles, évier, plan de travail et appareils propres ; protections retirées.'],
+            ['Sanitaires', 'WC, douche, lavabo, carrelage et robinetterie propres ; voile de ciment retiré.'],
+            ['Escaliers et rampes', 'Marches, contremarches, rampes et garde-corps propres.'],
+            ['Sols', 'Aspiration complète puis lavage adapté au revêtement ; aucun voile restant.'],
+            ['Contrôle final', 'Dernier tour des pièces ; matériel repris, défauts signalés, locaux refermés.'],
+        ], champs: { ...HAUT, ...BAS_15 }, signalements: true },
 };
 
 // Cases Fait / À revoir / S.O. : 16 pt, colonnes fixes, une ligne tous les 29 pt
@@ -87,7 +125,27 @@ export const LIBELLES = { F: 'Fait', R: 'À revoir', S: 'S.O.' };
 const OPTION_PDF = { F: 'Fait', R: 'A_revoir', S: 'Sans_objet' };
 
 // Modèle proposé d'après le « Type de lieu » du chantier (le choix reste à l'admin)
-export const MODELE_SUGGERE = { 'Bureau': 'B1', 'Gîte / Airbnb': 'G1', 'Maison': 'G1', 'Fin de chantier': 'A1' };
+export const MODELE_SUGGERE = { 'Bureau': 'B1', 'Gîte / Airbnb': 'G1', 'Maison': 'M1', 'Fin de chantier': 'C1' };
+
+/**
+ * Modèle proposé pour un chantier sans fiche, d'après son nom (ou son origine Petites Fées : un gîte) ;
+ * null si rien ne permet de deviner. Une proposition n'est jamais appliquée sans l'accord de l'admin.
+ */
+export function modeleSuggere(chantier) {
+    const nom = String(chantier?.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (/\b(fin de chantier|apres travaux)\b/.test(nom)) return 'C1';
+    if (/\b(bureaux?|administrati(f|on))\b/.test(nom)) return 'B1';
+    if (/\b(communs?|cage d.escaliers?)\b/.test(nom)) return 'A2';
+    if (/\b(gites?|airbnb)\b/.test(nom) || chantier?.lpfGiteId) return 'G1';
+    return null;
+}
+
+/** Observations envoyées au client : objets oubliés et dégâts (modèles avec `signalements`) puis texte libre. */
+export function observationsCompletes({ objetsOublies, degats, observations } = {}) {
+    const net = (v) => String(v || '').trim();
+    return [net(objetsOublies) && `Objets oubliés : ${net(objetsOublies)}`, net(degats) && `Dégâts constatés : ${net(degats)}`, net(observations)]
+        .filter(Boolean).join('\n');
+}
 
 /** Réglage de fiche d'un chantier, nettoyé ; null si le chantier n'a pas de fiche. */
 export function ficheConfig(chantier) {
@@ -207,8 +265,14 @@ export async function remplirPdf(PDFLib, modeleBytes, fiche) {
     const form = doc.getForm();
     for (const [nom, valeur] of Object.entries(champsTexte(fiche))) {
         const champ = form.getTextField(nom);
-        if (nom === 'observations') champ.enableMultiline();
-        champ.setText(textePdf(valeur));
+        const texte = textePdf(valeur);
+        // Les PDF d'origine limitent la longueur (240 caractères d'observations) : au-delà, setText échouerait
+        champ.setMaxLength(undefined);
+        if (nom === 'observations') {
+            champ.enableMultiline();
+            if (texte.length > 200 || texte.split('\n').length > 2) champ.acroField.setDefaultAppearance('/Helv 0 Tf 0.094 0.204 0.22 rg'); // 0 = taille ajustée au cadre
+        }
+        champ.setText(texte);
     }
     const rep = reponsesCompletes(fiche);
     MODELES[fiche.modele].points.forEach((_, i) => {

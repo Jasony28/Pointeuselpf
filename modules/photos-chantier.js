@@ -97,6 +97,23 @@ export function uploadPointagePhoto(pointageId, kind, file) {
     run();
 }
 
+/** Envoie une photo de fiche de contrôle (même dossier et même durée de garde) ; renvoie { url, path, at }. */
+export async function uploadFichePhoto(ficheId, file) {
+    const blob = dataUrlToBlob(await compressImage(file));
+    const now = new Date();
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const path = `photos/${month}/${currentUser.uid}/fiche-${ficheId}-${now.getTime()}.jpg`;
+    const storageRef = ref(getStorage(getApp()), path);
+    await uploadBytes(storageRef, blob, { contentType: 'image/jpeg' });
+    return { url: await getDownloadURL(storageRef), path, at: now.toISOString() };
+}
+
+/** Boutons des photos d'une fiche (clic : handlePhotoChipClick). */
+export function fichePhotosHTML(photos = []) {
+    if (!photos.length) return '';
+    return `<div class="pc-chips">${photos.map((p, i) => `<button type="button" class="pc-chip" data-photo-url="${encodeURI(p.url)}">${CAMERA_ICON}Photo ${i + 1}</button>`).join('')}</div>`;
+}
+
 /** Boutons « Avant / Après » d'un pointage dans l'historique. */
 export function photoChipsHTML(pointage) {
     const photos = pointage?.photos || {};

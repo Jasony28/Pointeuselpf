@@ -1,19 +1,48 @@
 // Fiches de contrôle (modules/fiches-controle.js) : rotation, réglage du chantier, validation, état, texte du PDF
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import {
     MODELES, ficheConfig, choisirResponsable, reponsesCompletes, resume, erreurValidation, etat, sortieBloquee,
-    jourLocal, ficheId, textePdf, champsTexte, nomFichierPdf, caseRect,
+    modeleSuggere, observationsCompletes, MODELE_SUGGERE, jourLocal, ficheId, textePdf, champsTexte, nomFichierPdf, caseRect,
 } from '../modules/fiches-controle.js';
 
 const fiche = (extra = {}) => ({ modele: 'A2', horsPrestation: [7, 8], reponses: {}, observations: '', chantierName: 'Résidence Les Tilleuls', date: '2026-11-25', ...extra });
 const tout = (valeur, sauf = {}) => Object.fromEntries(Array.from({ length: 15 }, (_, i) => [i + 1, (i + 1) in sauf ? sauf[i + 1] : valeur]));
 
-test('les quatre modèles ont le bon nombre de lignes', () => {
+test('les modèles ont le bon nombre de lignes', () => {
     assert.equal(MODELES.A1.points.length, 15);
     assert.equal(MODELES.A2.points.length, 15);
     assert.equal(MODELES.B1.points.length, 14);
     assert.equal(MODELES.G1.points.length, 15);
+    assert.equal(MODELES.M1.points.length, 15);
+    assert.equal(MODELES.C1.points.length, 15);
+    Object.values(MODELE_SUGGERE).forEach(code => assert.ok(MODELES[code]));
+});
+
+test('chaque modèle a son PDF, son image et est accepté par les règles Firestore', () => {
+    const regles = readFileSync(new URL('../docs/firestore.rules', import.meta.url), 'utf8');
+    const acceptes = regles.match(/d\.modele in \[(.*?)\]/)[1];
+    for (const code of Object.keys(MODELES)) {
+        assert.ok(existsSync(new URL(`../assets/fiches/${code}.pdf`, import.meta.url)), code);
+        assert.ok(existsSync(new URL(`../assets/fiches/${code}.png`, import.meta.url)), code);
+        assert.ok(acceptes.includes(`'${code}'`), code);
+    }
+});
+
+test('modèle proposé : d\'après le nom, sinon l\'origine Petites Fées', () => {
+    assert.equal(modeleSuggere({ name: 'Gîte des Érables' }), 'G1');
+    assert.equal(modeleSuggere({ name: 'Les Tilleuls', lpfGiteId: 'x' }), 'G1');
+    assert.equal(modeleSuggere({ name: 'Bureau Dupont', lpfGiteId: 'x' }), 'B1');
+    assert.equal(modeleSuggere({ name: 'Fin de chantier Marche' }), 'C1');
+    assert.equal(modeleSuggere({ name: 'Résidence du Parc' }), null);
+    assert.equal(modeleSuggere({}), null);
+});
+
+test('observations : objets oubliés et dégâts d\'abord, 600 caractères au plus', () => {
+    assert.equal(observationsCompletes({ observations: ' ok ' }), 'ok');
+    assert.equal(observationsCompletes({ objetsOublies: 'chargeur', degats: 'verre', observations: 'n°5' }), 'Objets oubliés : chargeur\nDégâts constatés : verre\nn°5');
+    assert.ok(observationsCompletes({ objetsOublies: 'x'.repeat(120), degats: 'x'.repeat(120), observations: 'x'.repeat(300) }).length <= 600);
 });
 
 test('les cases tombent sur celles du PDF (ligne 1 et ligne 15)', () => {

@@ -5,9 +5,10 @@
 //   presents [noms, ordre d'arrivée], presentsUid { nom: uid }
 //   responsableNom, responsableUid, statut 'a_remplir' | 'en_cours' | 'validee'
 //   reponses { n: 'F' | 'R' | 'S' }, observations, personnePrevenue, aCorrigerAvant (AAAA-MM-JJ), heure (HH:MM), valideeLe
+//   photos [{ url, path, at }] : pour l'équipe et l'admin (pas dans le PDF), ajoutées avant la validation
 //   envoyeeLe, envoyeeA : posés par l'appli Les Petites Fées quand le PDF part avec le mail « Nettoyage effectué »
 // fichesRotation/{chantierId} : { derniers: { nom: 'AAAA-MM-JJ' } } (dernière fiche remplie par chacun)
-import { doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, runTransaction, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+import { doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, runTransaction, arrayUnion, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 import { db, currentUser } from "../app.js";
 import { FICHES, ROTATION, ficheConfig, ficheId, jourLocal, choisirResponsable, remplirPdf, nomFichierPdf } from "./fiches-controle.js";
 import { loadPdfLib } from "./libs.js";
@@ -87,6 +88,11 @@ export function reprendreFiche(id) {
 export function ouvrirFiche(fiche) {
     if (fiche.statut !== 'a_remplir' || fiche.responsableUid !== currentUser.uid) return Promise.resolve();
     return updateDoc(ficheRef(fiche.id), { statut: 'en_cours', updatedAt: serverTimestamp() });
+}
+
+/** Ajoute une photo déjà envoyée (possible seulement avant la validation) */
+export function ajouterPhoto(id, photo) {
+    return updateDoc(ficheRef(id), { photos: arrayUnion(photo), updatedAt: serverTimestamp() });
 }
 
 /** Validation : écrite tout de suite sur le téléphone, envoyée dès que le réseau le permet. */
